@@ -302,6 +302,11 @@ function App() {
         <i />
       </div>
     );
+  if (config.offline && !state && !localStorage.getItem("snapshot"))
+    return <section className="login" role="alert"><Brand/>
+    <h2>{navigator.onLine?"Connection unavailable":"You’re offline"}</h2>
+    <p>{navigator.onLine?"MedMate could not connect to the sign-in service. Please try again.":"Reconnect to open your plan. There is no saved copy on this device."}</p>
+    <button onClick={()=>location.reload()}>Try again</button></section>;
   if (config.offline && !state)
     return (
       <form
