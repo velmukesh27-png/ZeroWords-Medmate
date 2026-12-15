@@ -1,0 +1,145 @@
+:root {
+  --ink: #191938;
+  --muted: #5d617b;
+  --violet: #6241db;
+  --deep: #4624bd;
+  --mint: #117563;
+  --sky: #dbeffd;
+  --orange: #ffae53;
+  --line: #e7e6f1;
+  --mist: #f7f7fc;
+  --soft: #f1edff;
+  --gutter: clamp(18px, 5vw, 84px);
+  --gap: 24px;
+  --radius: 20px;
+  --shadow: 0 12px 40px #2920650c, 0 2px 4px #29206505;
+  --float: 0 22px 60px #33247b20, 0 3px 12px #33247b0a;
+  color: var(--ink);
+  font-family: "Inter Variable", "Noto Sans Tamil", "Nirmala UI", sans-serif;
+}
+body {
+  margin: 0;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+a,
+select,
+input,
+textarea {
+  transition:
+    background 0.18s,
+    transform 0.2s,
+    box-shadow 0.2s,
+    color 0.18s;
+}
+button,
+.cta {
+  border-radius: 12px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+button:hover,
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px #4431a81c;
+}
+button:active,
+.cta:active {
+  transform: scale(0.98);
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+:focus-visible {
+  outline: 3px solid #147eac;
+  outline-offset: 4px;
+}
+.brand {
+  gap: 10px;
+  color: var(--ink);
+  line-height: 1.04;
+  font-size: 22px;
+  letter-spacing: -1px;
+  font-weight: 790;
+  white-space: nowrap;
+}
+.brand img {
+  width: 43px;
+}
+.brand small {
+  font-size: 9px;
+  letter-spacing: 2.2px;
+  margin-bottom: 3px;
+  font-weight: 810;
+}
+.brand sup {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+h1,
+h2,
+h3 {
+  color: inherit;
+  text-wrap: balance;
+}
+h2 {
+  letter-spacing: -0.035em;
+}
+section,
+form {
+  box-shadow: var(--shadow);
+  border-color: var(--line);
+  border-radius: var(--radius);
+}
+input,
+select,
+textarea {
+  min-width: 0;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  box-shadow: 0 0 0 4px #6641dc14;
+}
+dialog {
+  color: var(--ink);
+  border: 0;
+  padding: 28px;
+  margin: auto;
+  border-radius: 24px;
+  box-shadow: var(--float);
+  max-width: min(92%, 480px);
+}
+dialog::backdrop {
+  background: #17132f80;
+  backdrop-filter: blur(5px);
+}
+nav a.active {
+  background: var(--soft);
+  color: var(--deep);
+}
+.shell aside {
+  padding-top: 26px;
+}
+.shell main {
+  animation: enter 0.32s ease-out;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

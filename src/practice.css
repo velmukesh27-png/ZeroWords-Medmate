@@ -1,0 +1,387 @@
+.quizPair,
+.quizTools,
+.quizEnd,
+.quizSteps,
+.quizTop,
+.quizHero,
+.quizChoices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.quizPair {
+  gap: 8px;
+}
+.quizPair button {
+  flex: 1;
+}
+button.quizLaunch {
+  background: #d9f6ef;
+  color: #096955;
+  border: 2px solid #93d9c7;
+}
+button.quizLaunch:hover {
+  background: #b3f0de;
+  color: #075848;
+}
+.practice {
+  margin: auto;
+  width: min(94vw, 620px);
+  max-height: 94dvh;
+  overflow: auto;
+  background: linear-gradient(#f0edff, white 68%);
+  color: #241858;
+  padding: clamp(12px, 4vw, 28px);
+  border: 0;
+  border-radius: 30px;
+  box-shadow: 0 18px 80px #14093c44;
+}
+.practice::backdrop {
+  background: #110c37a6;
+  backdrop-filter: blur(5px);
+}
+.practice button {
+  justify-content: center;
+  padding: 10px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 17px;
+}
+.practice button:focus-visible {
+  outline: 4px solid #2566db;
+  outline-offset: 3px;
+}
+.practice svg {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.quizTop {
+  justify-content: space-between;
+  gap: 4px;
+}
+.quizTop button,
+.quizTools button:first-child:not(:only-child),
+.quizEnd button:first-child {
+  color: #5334bd;
+  background: white;
+  box-shadow: 0 3px 12px #351a9d14;
+}
+.quizSteps {
+  gap: clamp(4px, 2vw, 12px);
+}
+.quizSteps span {
+  width: clamp(22px, 7vw, 30px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #dcd6f2;
+  display: grid;
+  place-items: center;
+}
+.quizSteps .current {
+  background: #6542d4;
+  box-shadow: inset 0 0 0 5px #c5b7fd;
+}
+.quizSteps .passed {
+  background: #08775f;
+}
+.quizSteps svg {
+  visibility: hidden;
+  width: 18px;
+  height: 18px;
+  color: white;
+}
+.quizSteps .passed svg {
+  visibility: visible;
+}
+.quizHero {
+  height: clamp(76px, 16dvh, 140px);
+  color: #5734c5;
+}
+.quizHero svg:first-child {
+  width: clamp(56px, 12dvh, 90px);
+  height: auto;
+  stroke-width: 1.65;
+}
+.quizHero svg + svg {
+  width: 37px;
+  height: 37px;
+}
+.quizHero.success {
+  color: #08775f;
+}
+.quizHero.retry {
+  color: #bc520b;
+}
+.quizTools button {
+  width: 84px;
+  min-height: 56px;
+  background: #5934cf;
+  color: white;
+}
+.quizTools button:first-child[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px #5836cc;
+}
+.quizChoices {
+  gap: clamp(6px, 2vw, 16px);
+  margin: 24px 0 12px;
+}
+.quizChoices button {
+  flex: 1;
+  position: relative;
+  height: clamp(120px, 24dvh, 186px);
+  border: 2px solid #dcd6f2;
+  background: white;
+  color: #452ca0;
+  padding: 4px;
+  box-shadow: 0 6px 18px #1d144112;
+}
+.quizChoices button:hover {
+  border-color: #7458dc;
+}
+.quizChoices button:disabled {
+  opacity: 0.65;
+}
+.quizChoices button.right {
+  border-color: #078363;
+  background: #e2fcf4;
+  opacity: 1;
+}
+.quizChoices button.wrong {
+  border-color: #c14d12;
+  background: #fff2de;
+}
+.quizChoices button > span {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  border-radius: 50%;
+  color: white;
+  background: #078363;
+}
+.quizChoices button.wrong > span {
+  background: #b34714;
+}
+.quizChoices button > span svg {
+  width: 24px;
+  height: 24px;
+}
+.quizChoices .bottle,
+.quizChoices img {
+  width: 100%;
+  max-height: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.quizClock {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: #44357c;
+}
+.quizClock svg:first-child {
+  color: #b24f02;
+}
+.quizClock svg:last-child {
+  width: min(21vw, 95px);
+  height: auto;
+}
+.quizUnits {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 105px;
+  gap: 3px;
+}
+.quizUnits svg {
+  width: clamp(20px, 6.5vw, 32px);
+  height: auto;
+  fill: #e7e1ff;
+}
+.quizMeal {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #096955;
+}
+.quizMeal svg {
+  width: clamp(22px, 6vw, 38px);
+  height: auto;
+}
+.quizMeal svg:nth-child(2):not(:last-child) {
+  width: clamp(15px, 4vw, 25px);
+}
+.practice .quizNext,
+.quizEnd button:last-child {
+  background: #08775f;
+  color: white;
+  width: 110px;
+  margin: 16px auto 0;
+}
+.quizEnd {
+  margin: 24px auto;
+}
+.quizEnd button:last-child {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .quizMeal:has(svg:nth-child(3)) {
+    flex-direction: column;
+  }
+  .quizMeal svg,
+  .quizUnits svg {
+    width: clamp(27px, 8.75vw, 36px);
+  }
+  .quizMeal svg:nth-child(2):not(:last-child) {
+    width: 22px;
+    transform: rotate(90deg);
+  }
+  .picture .quizPair {
+    gap: 5px;
+  }
+  .picture .quizPair button {
+    min-width: 42px;
+    padding: 6px;
+  }
+}
+@media print {
+  .quizLaunch,
+  .practice {
+    display: none !important;
+  }
+}
+
+.pictures header .talkMenu,
+.practice .talkMenu {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 10px;
+  background: #eeeaff;
+  color: #4f32ad;
+}
+.pictures header .talkMenu svg:last-child,
+.practice .talkMenu svg:last-child {
+  width: 19px;
+}
+.talkMenu.discover {
+  outline: 3px solid #b5a7ff;
+  outline-offset: 3px;
+}
+.voiceGrid,
+.listenGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.voiceGrid button {
+  background: white;
+  color: #442f8e;
+  border: 2px solid #e4dffd;
+  gap: 6px;
+}
+.voiceGrid button[aria-pressed="true"] {
+  border-color: #13816d;
+  color: #06614f;
+  background: #dcfaf2;
+}
+.voiceGrid button svg {
+  width: 22px;
+}
+.listenGrid > div {
+  min-height: 145px;
+  display: grid;
+  place-items: center;
+  border: 3px solid transparent;
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 3px 15px #25144210;
+}
+.listenGrid > div.lit {
+  background: #f1edff;
+  border-color: #7254d8;
+  box-shadow: 0 0 0 4px #ded5ff;
+}
+.listenGrid img,
+.listenGrid .bottle {
+  width: 100%;
+  height: 130px;
+  object-fit: contain;
+}
+.picture .quizPair .planSpeaker {
+  min-height: 68px;
+  box-shadow: 0 6px 12px #5334bd29;
+}
+.planCheck {
+  padding: 16px;
+  background: #f2f8ff;
+  border-radius: 16px;
+  border: 1px solid #ccd9ef;
+}
+.planCheck .bottle {
+  width: 95px;
+}
+.planCheck button svg {
+  width: 42px;
+  height: 42px;
+}
+@media (max-width: 460px) {
+  .voiceGrid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .voiceGrid button {
+    justify-content: flex-start;
+  }
+}
+@media print {
+  body:has(> #printSticker) > :not(#printSticker) {
+    display: none !important;
+  }
+  #printSticker {
+    width: 30mm;
+    height: 30mm;
+    print-color-adjust: exact;
+  }
+}
+
+.pictures header svg {
+  display: block;
+  flex-shrink: 0;
+}
+.pictures header button {
+  min-width: 48px;
+  justify-content: center;
+}
+.pictures header button.talkMenu {
+  min-width: 76px;
+}
+.pictures .picture .quizPair .planSpeaker svg {
+  width: 36px;
+  height: 36px;
+}
+.pictures .picture .actions > .row button {
+  flex: 1;
+}
+
+.practice .playbackControls button.optionalPractice {
+  width: 52px;
+  color: #5a4998;
+  background: #eeeafa;
+  border: 1px solid #dad2fa;
+}
+.practice .playbackControls button.doneListening {
+  background: #08775f;
+  color: white;
+  width: 92px;
+}
+.practice .originalOnly,
+.practice [role="alert"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  padding: 20px;
+}

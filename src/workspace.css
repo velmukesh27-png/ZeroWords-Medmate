@@ -1,0 +1,197 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 18px 0 24px;
+}
+.metrics > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 13px;
+  padding: 20px;
+  border-radius: 17px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.metrics svg {
+  grid-row: span 2;
+  box-sizing: content-box;
+  background: #edeaff;
+  color: var(--violet);
+  padding: 13px;
+  border-radius: 15px;
+}
+.metrics div:nth-child(2) svg {
+  background: #fff0dc;
+  color: #a3530e;
+}
+.metrics div:nth-child(3) svg {
+  background: #dff6ef;
+  color: #14775d;
+}
+.metrics span {
+  color: #5b5b73;
+  font-size: 13px;
+  font-weight: 560;
+}
+.metrics b {
+  font-size: 27px;
+  line-height: 1;
+}
+.filterbar {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.case {
+  position: relative;
+}
+.case h2 {
+  font-size: 17px;
+  text-transform: capitalize;
+}
+.case small {
+  float: right;
+  color: #565572;
+}
+.case summary {
+  display: inline-block;
+  background: #efecff;
+  padding: 11px 14px;
+  border-radius: 12px;
+  margin: 13px 0 0;
+  color: var(--deep);
+}
+.case pre {
+  padding: 15px;
+  background: var(--mist);
+  border-radius: 14px;
+}
+.case details > img {
+  max-height: 480px;
+  margin-block: 18px;
+}
+.case form {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 14px;
+  background: #fcfcff;
+  box-shadow: none;
+}
+.case form > *:not(label),
+.case label:has(textarea),
+.case label:has([type="checkbox"]) {
+  grid-column: 1/-1;
+}
+.case label {
+  font-size: 14px;
+  font-weight: 550;
+}
+.case form input {
+  display: block;
+  margin-top: 8px;
+}
+.case input[type="checkbox"] {
+  display: inline-block;
+}
+.case form dialog {
+  position: fixed;
+}
+.case form dialog[open] {
+  display: grid;
+  gap: 14px;
+}
+.case form dialog .row {
+  flex-wrap: wrap;
+}
+.case .row {
+  gap: 10px;
+}
+.case dialog img {
+  margin: auto;
+}
+@media (max-width: 730px) {
+  .metrics {
+    gap: 6px;
+  }
+  .metrics > div {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    padding: 10px;
+  }
+  .metrics span {
+    font-size: 12px;
+  }
+  .metrics svg {
+    padding: 8px;
+  }
+  .metrics b {
+    font-size: 22px;
+  }
+  .case small {
+    float: none;
+  }
+  .case form {
+    grid-template-columns: 1fr;
+  }
+  .filterbar {
+    flex-wrap: wrap;
+  }
+  .filterbar select {
+    width: 100%;
+  }
+  .case select {
+    width: 100%;
+  }
+}
+.draftNote {
+  background: #f0edff;
+  color: #39297a;
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+.draftNote p {
+  margin: 6px 0;
+}
+.case textarea[name="script"] {
+  width: 100%;
+  line-height: 1.55;
+  min-height: 10rem;
+}
+
+.multiReview .entryTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.multiReview .entryTitle h2 {
+  margin: 0;
+}
+.case .medicineEntry {
+  border: 1px solid #d6d2ef;
+  border-top: 4px solid #6950cf;
+  min-width: 0;
+}
+.case .publishGroup {
+  margin: 16px 0;
+  padding: 18px;
+  border-radius: 18px;
+  background: #efedff;
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.publishGroup ol {
+  padding-left: 24px;
+  line-height: 1.8;
+}
+.publishGroup :is(h3, p, ol) {
+  margin: 0;
+}
+.publishGroup [role="alert"] {
+  color: #932d1f;
+}

@@ -1,0 +1,188 @@
+.mediaGuide {
+  margin: 20px 0;
+  background: white;
+  border: 1px solid #dfdaf5;
+  container-type: inline-size;
+}
+.mediaTitle,
+.mediaTitle h2,
+.mediaControls,
+.mediaControls a,
+.pictureSteps,
+.units,
+.foodSequence {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mediaTitle {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.mediaTitle h2 svg {
+  color: var(--violet);
+}
+.mediaGuide h3 {
+  font-size: 17px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.mediaGuide .pictureSteps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+.mediaGuide .onboarding {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.pictureSteps > div {
+  padding: 15px 5px;
+  background: #f2eeff;
+  color: #4b2da9;
+  border-radius: 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 7px;
+}
+.pictureSteps > div:nth-child(2),
+.onboarding > div:nth-child(3) {
+  background: #fff2db;
+  color: #864307;
+}
+.pictureSteps > div:last-child {
+  background: #def7ef;
+  color: #09654f;
+}
+.pictureSteps > div > svg {
+  width: 48px;
+  height: 48px;
+}
+.pictureSteps > div > img,
+.pictureSteps > div > svg.bottle {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+}
+.pictureSteps > svg {
+  align-self: center;
+  color: #776baa;
+}
+.pictureSteps b {
+  font-size: 20px;
+}
+.units,
+.foodSequence {
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.units svg,
+.foodSequence svg {
+  width: 31px;
+  height: 31px;
+}
+.mediaControls {
+  background: #f6f4ff;
+  border-radius: 17px;
+  padding: 12px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.mediaGuide .mediaControls button,
+.mediaGuide .mediaTitle button,
+.mediaControls a {
+  margin: 0;
+  background: white;
+  color: var(--deep);
+  min-width: 46px;
+  min-height: 48px;
+  padding: 10px;
+  border-radius: 12px;
+  justify-content: center;
+  font-weight: 620;
+}
+.mediaGuide .mediaControls button:first-child {
+  background: var(--violet);
+  color: white;
+  min-width: 70px;
+  padding-inline: 17px;
+}
+.mediaControls button:first-child svg {
+  height: 30px;
+  width: 30px;
+}
+.mediaControls a {
+  margin-left: auto;
+}
+.mediaControls input[type="range"] {
+  flex: 1;
+  min-width: 65px;
+  max-width: 160px;
+}
+.pictures .mediaControls {
+  justify-content: space-evenly;
+}
+.pictures .mediaControls a {
+  margin: 0;
+  min-width: 72px;
+}
+@container (max-width:590px) {
+  .mediaGuide .pictureSteps:not(.onboarding) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mediaTitle h2 {
+    font-size: 18px;
+  }
+  .mediaControls a {
+    margin: 0;
+  }
+  .mediaGuide .onboarding {
+    gap: 4px;
+  }
+  .onboarding > svg {
+    width: 16px;
+  }
+  .onboarding > div {
+    font-size: 12px;
+  }
+  .onboarding > div > svg {
+    width: 34px;
+    height: 34px;
+  }
+  .mediaControls {
+    gap: 6px;
+    padding: 8px;
+  }
+  .mediaControls input[type="range"] {
+    max-width: 100%;
+  }
+}
+@media print {
+  .mediaGuide {
+    display: none;
+  }
+}
+.voiceOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 12px;
+  margin: 8px 0;
+}
+.voiceOptions label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  min-width: 0;
+}
+.voiceOptions select {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}

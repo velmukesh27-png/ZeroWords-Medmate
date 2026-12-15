@@ -1,0 +1,214 @@
+import { z } from "zod";
+const str = z.string().trim().min(1).max(400),
+  id = z.uuid(),
+  language = z.enum(["en", "ta", "hi", "te", "kn", "ml"]),
+  toggle = z.object({ enabled: z.boolean() }),
+  key = z.object({ id }),
+  empty = z.object({});
+const reviewedMedicine = z
+  .object({
+    medicine: id,
+    dose: str,
+    route: str,
+    food: z.enum(["before", "after", "with", "empty", "unspecified"]),
+    days: z.coerce.number().int().min(1).max(365),
+    time: z.iso.time({ precision: -1 }),
+    start: z.iso.date(),
+    script: str,
+    language,
+    confirmed: z.literal(true),
+  })
+  .strict();
+const schemas = {
+  alerts: key.extend(toggle.shape),
+  dismiss: key,
+  workflows: empty,
+  state: empty,
+  consent: toggle,
+  invite: empty,
+  handoff: key,
+  redeem: z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }),
+  accept: z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }),
+  revoke: key,
+  verify: key,
+  reject: key,
+  language: z.object({ language }),
+  assign: key.extend({
+    role: z.enum(["patient", "pharmacist", "caregiver", "administrator"]),
+    confirmed: z.literal(true),
+  }),
+  approve: key.extend(reviewedMedicine.shape),
+  publish: key
+    .extend({
+      revision: z.number().int().min(0),
+      items: z
+        .array(reviewedMedicine)
+        .min(1)
+        .max(15)
+        .refine(
+          (rows) =>
+            new Set(rows.map((r) => r.medicine.toLowerCase())).size ===
+            rows.length,
+          "Duplicate medicine",
+        ),
+    })
+    .strict(),
+  report: key.extend({ result: z.enum(["taken", "missed"]) }),
+  reminder: key.extend(toggle.shape),
+  event: z.object({
+    metric: z.enum(["view", "audio", "google", "email", "PWA"]),
+  }),
+  stats: z.object({
+    from: z.iso.date(),
+    to: z.iso.date(),
+    language: language.or(z.literal("")),
+  }),
+  add: z.object({
+    name: str,
+    brand: str,
+    strength: str,
+    form: str,
+    manufacturer: str,
+    barcode: str.optional(),
+    credit: str,
+    source: z.url(),
+    licence: str,
+    image: z.string(),
+  }),
+  upload: z.object({ image: z.string(), confirmed: z.literal(true) }),
+};
+
+import express from "express";
+import { randomUUID, randomBytes, createHash } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
+import sharp from "sharp";
+const env = process.env;
+const base = env.VITE_SUPABASE_URL?.replace(/\/$/, "");
+const app = express();
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
+app.get("/api/config", (_, res) => {
+  if (
+    !base ||
+    !env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    !env.SUPABASE_SERVICE_ROLE_KEY
+  )
+    return res.status(503).json({ offline: true });
+  res.json({
+    url: base,
+    key: env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    demo: false,
+    speech: false,
+    customVoice: false,
+    planVoice: false,
+  });
+});
+app.use(express.json({ limit: "4200kb" }));
+app.post("/api/:action", async (req, res) => {
+  const a = req.params.action as keyof typeof schemas;
+  if (!Object.hasOwn(schemas, a)) return res.sendStatus(404);
+  const token = req.get("Authorization")?.match(/^Bearer (.+)$/)?.[1];
+  if (!token || !base || !env.SUPABASE_SERVICE_ROLE_KEY)
+    return res.sendStatus(401);
+  const cloud = createClient(base, env.SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const u = (await cloud.auth.getUser(token)).data.user?.id;
+  if (!u) return res.sendStatus(401);
+  const parsed = schemas[a].safeParse(req.body);
+  if (!parsed.success)
+    return res
+      .status(400)
+      .json({ error: "Check " + parsed.error.issues[0].path.join(".") });
+  const d: any = parsed.data;
+  async function call(action: string, payload: object) {
+    const { data, error } = await cloud.rpc("medmate", {
+      u,
+      a: action,
+      d: payload,
+    });
+    if (error) throw Error("Denied");
+    return data;
+  }
+  if (a === "workflows") {
+    if ((await call("state", {})).role !== "administrator")
+      return res.sendStatus(403);
+    return res.json({ rows: [] });
+  }
+  let code;
+  if (["accept", "invite", "redeem", "handoff"].includes(a)) {
+    code =
+      a === "invite" || a === "handoff"
+        ? randomBytes(32).toString("hex")
+        : d.token;
+    d.hash = createHash("sha256").update(code).digest("hex");
+    delete d.token;
+  }
+  if (a === "upload" || a === "add") {
+    if (
+      (await call("state", {})).role !==
+      (a === "add" ? "administrator" : "patient")
+    )
+      return res.sendStatus(403);
+
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(d.image))
+      return res.sendStatus(415);
+    const bytes = await sharp(Buffer.from(d.image.split(",")[1], "base64"), {
+      limitInputPixels: 40000000,
+    })
+      .rotate()
+      .resize(2000, 2000, { fit: "inside", withoutEnlargement: true })
+      .flatten({ background: "white" })
+      .jpeg({ quality: 92 })
+      .toBuffer();
+    delete d.image;
+    if (a === "upload") d.status = "manual";
+    d.path = randomUUID() + ".jpg";
+    const { error } = await cloud.storage
+      .from("medical")
+      .upload(d.path, bytes, { contentType: "image/jpeg" });
+    if (error)
+      return res
+        .status(502)
+        .json({ error: "Upload failed. Check storage settings and retry." });
+  }
+  const result = await call(a, d);
+  if (a === "state" && result.role === "administrator")
+    result.providers = { Speech: "Device and offline voices" };
+  if (a === "invite" || a === "handoff") result.token = code;
+  if (a === "state") {
+    await Promise.all(
+      [
+        ...(result.queue || []),
+        ...(result.plans || []),
+        ...(result.library || []),
+      ].map(async (row) => {
+        const path = row.path || row.image_storage_path || row.photo;
+        if (path)
+          row.url = (
+            await cloud.storage.from("medical").createSignedUrl(path, 600)
+          ).data?.signedUrl;
+      }),
+    );
+  }
+  res.json(result);
+});
+app.use(
+  (
+    _: unknown,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction,
+  ) => {
+    res
+      .status(400)
+      .json({
+        error:
+          "Could not complete this action. Check the image, permissions and current prescription version.",
+      });
+  },
+);
+export default app;

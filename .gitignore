@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.demo*/
+*.log
+*.traineddata
+
+.venv/
+__pycache__/
+.workflows/
+*.sqlite
+*.jsonl
+public/voices/

@@ -1,0 +1,96 @@
+.matchStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+}
+.matchStats > div,
+.trainingSuggestion {
+  background: #f0ecff;
+  color: #4628a5;
+  border-radius: 16px;
+  padding: 16px;
+  font-size: 14px;
+}
+.matchStats > div:nth-child(2) {
+  background: #dff8ef;
+  color: #126451;
+}
+.matchStats > div:nth-child(3) {
+  background: #fff0dd;
+  color: #8a4310;
+}
+.matchStats b {
+  display: block;
+  font-size: 26px;
+}
+.matchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.matchRow b {
+  white-space: pre-wrap;
+  font-size: 15px;
+}
+.matchRow small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.matchRow strong,
+.matchRow span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.matchRow span {
+  color: #965114;
+}
+.matchRow svg {
+  width: 18px;
+}
+.trainingSuggestion small {
+  float: none;
+  display: block;
+}
+.trainingSuggestion h3 {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 6px 0;
+}
+@media (max-width: 510px) {
+  .matchStats > div {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .matchRow {
+    flex-wrap: wrap;
+  }
+}
+
+.trainingSuggestion button {
+  margin: 4px 6px 4px 0;
+}
+.samplePlayer,
+.samplePrompt {
+  background: white;
+  padding: 14px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.samplePlayer label {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.samplePlayer select {
+  width: 100%;
+  min-width: 0;
+}
