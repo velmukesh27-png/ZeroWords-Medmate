@@ -29,6 +29,32 @@ export function relatedPackage(
 ) {
   if (version !== "2026-11-05" || row.ingredients.length !== 1) return;
   const i = row.ingredients[0];
+  const expected =
+    row.url === "https://medicinenutri.com/medicine/dolo-650/" &&
+    row.brand === "Dolo 650" &&
+    row.maker === "Micro Labs"
+      ? "Dolo-650"
+      : row.url === "https://medicinenutri.com/medicine/pacimol-650/" &&
+          row.brand === "Pacimol 650" &&
+          row.maker === "Ipca"
+        ? "Pacimol 650"
+        : null;
+  if (
+    expected &&
+    row.form === "Tablet" &&
+    i.name === "Paracetamol" &&
+    i.strength === "650 mg"
+  ) {
+    return items.find(
+      (m) =>
+        m.source === "https://doi.org/10.17632/zbnhmbbymd.1" &&
+        m.manufacturer === row.maker &&
+        m.brand_name === expected &&
+        m.strength === i.strength &&
+        m.generic_name === i.name &&
+        m.dosage_form === row.form,
+    );
+  }
   if (
     row.url === "https://medicinenutri.com/medicine/asthalin-inhaler/" &&
     row.brand === "Asthalin Inhaler" &&

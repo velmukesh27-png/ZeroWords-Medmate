@@ -23,6 +23,7 @@ const schemas = {
   alerts: key.extend(toggle.shape),
   dismiss: key,
   workflows: empty,
+  chennai: empty.strict(),
   state: empty,
   consent: toggle,
   invite: empty,
@@ -156,6 +157,31 @@ app.post("/api/:action", async (req, res) => {
       return res
         .status(400)
         .json({ error: "This package is unavailable for verification." });
+  }
+  if (a === "chennai") {
+    const actor = await call("state", {});
+    if (!["administrator", "pharmacist"].includes(actor.role))
+      return res.sendStatus(403);
+    const store = cloud.storage.from("medical");
+    const { data, error } = await store.list("pharmassist-v1", { limit: 200 });
+    if (error || !data?.length)
+      return res
+        .status(503)
+        .json({ error: "Photo library unavailable. Try again." });
+    const paths = data
+      .filter((f) => /^[a-f0-9]{64}\.jpg$/.test(f.name))
+      .map((f) => "pharmassist-v1/" + f.name);
+    const links: Record<string, string> = {};
+    for (let start = 0; start < paths.length; start += 80) {
+      const batch = paths.slice(start, start + 80);
+      const signed = await store.createSignedUrls(batch, 600);
+      for (const f of signed.data || [])
+        if (f.path && batch.includes(f.path) && f.signedUrl && !f.error)
+          links[f.path.split("/")[1].slice(0, -4)] = f.signedUrl;
+    }
+    if (!Object.keys(links).length)
+      return res.status(503).json({ error: "Cannot open the photo library." });
+    return res.json({ links });
   }
   if (a === "workflows") {
     if ((await call("state", {})).role !== "administrator")

@@ -38,3 +38,10 @@ Additional Wikimedia Commons photos imported as pending records by scripts/packa
 * Electral, Shubjt, https://commons.wikimedia.org/wiki/File:Ors_sachet.jpg https://creativecommons.org/licenses/by-sa/4.0/
 
 Images are historical examples. Neither matching a name nor reviewing an online image guarantees the current local package. New reference snapshots disable existing links until the new rows are checked. Do not attach a different strength, variant or formulation to a photo.
+
+## Chennai blister pack collection
+Staff can open Library → Chennai photos. The gallery has 105 selected photographs from 53 source classes, including used or torn packs. Source labels are not clinical identifications. For example, some Pan-D folder images read PAN 40 and were excluded. The eight package candidates are separate from gallery labels and need pharmacist review. Do not rely on historical packaging, printed directions or batch information to make patient decisions.
+
+Source: KAPILESH N, Tharaka P, EESHA C, Rekha D and Bhargavi R (2026), Pharmassist Dataset v1, Mendeley Data, https://doi.org/10.17632/zbnhmbbymd.1, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Images selected from the original set, resized, re-encoded, and rotated where indicated. Source IDs, hashes and rotations in src/chennai-data.ts. No endorsement implied.
+
+To reproduce the import from the original ZIP use PowerShell 7. Run scripts/verify-chennai.ps1 -Archive PATH, then node scripts/rank-chennai.mjs. The latter checks the CSV and scores contrast for manual review, not clinical prediction. The curated selection is pinned in source. Run node --env-file=.env.local --import tsx scripts/import-chennai.mjs PROJECT_REF on a trusted machine only. This writes to the configured private medical bucket and database, never auto-verifies rows and refuses conflicting existing records. Keep raw files and .workflows out of version control. Storage prefix pharmassist-v1 is reserved for these reference images. Use only synthetic prescriptions with this prototype.

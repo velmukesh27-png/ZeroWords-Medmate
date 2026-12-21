@@ -86,3 +86,44 @@ test("photo cross-references reject different strengths, forms and dataset versi
     undefined,
   );
 });
+import { chennai } from "../src/chennai-data.ts";
+test("Chennai gallery contains unique, traceable original selections", () => {
+  const photos = chennai.flatMap((g) => g.photos);
+  assert.equal(chennai.length, 53);
+  assert.equal(new Set(chennai.map((g) => g.label)).size, 53);
+  assert.equal(photos.length, 105);
+  for (const key of ["object", "hash", "id"])
+    assert.equal(new Set(photos.map((p) => p[key])).size, 105);
+  assert.ok(
+    photos.every(
+      (p) => /^IMG\d{6}$/.test(p.object) && /^[a-f0-9]{64}$/.test(p.hash),
+    ),
+  );
+  assert.equal(chennai.filter((g) => g.product).length, 8);
+  const pan = chennai.find((g) => g.label === "Pan-D");
+  assert.equal(pan.photos.length, 1);
+  assert.equal(pan.product, undefined);
+});
+test("only an exact, sourced Indian brand variant links to a review record", () => {
+  const row = india.brands.find((b) => b.brand === "Dolo 650");
+  const item = {
+    source: "https://doi.org/10.17632/zbnhmbbymd.1",
+    manufacturer: "Micro Labs",
+    brand_name: "Dolo-650",
+    strength: "650 mg",
+    generic_name: "Paracetamol",
+    dosage_form: "Tablet",
+  };
+  assert.equal(relatedPackage(row, [item], india.version), item);
+  for (const diff of [
+    { manufacturer: "Other" },
+    { strength: "500 mg" },
+    { dosage_form: "Capsule" },
+    { source: "" },
+  ])
+    assert.equal(
+      relatedPackage(row, [{ ...item, ...diff }], india.version),
+      undefined,
+    );
+  assert.equal(verified(item), false);
+});

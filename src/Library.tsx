@@ -1,3 +1,4 @@
+import { Chennai } from "./Chennai";
 import { IndianBrands } from "./IndianBrands";
 import { useEffect, useState, useMemo } from "react";
 import { BookOpen, Package, Search, ShieldCheck } from "lucide-react";
@@ -212,6 +213,13 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
         </button>
         <button
           className="light"
+          aria-pressed={mode === "chennai"}
+          onClick={() => switchMode("chennai")}
+        >
+          Chennai photos
+        </button>
+        <button
+          className="light"
           aria-pressed={mode === "india"}
           onClick={() => switchMode("india")}
         >
@@ -233,11 +241,13 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           aria-label="Search medicine catalogue"
           value={query}
           placeholder={
-            mode === "india"
-              ? "Try Dolo 650, paracetamol or Cipla"
-              : mode === "rx"
-                ? "Generic name, strength or RxCUI"
-                : "Name, strength, brand or barcode"
+            mode === "chennai"
+              ? "Search a photo label, e.g. Dolo 650"
+              : mode === "india"
+                ? "Try Dolo 650, paracetamol or Cipla"
+                : mode === "rx"
+                  ? "Generic name, strength or RxCUI"
+                  : "Name, strength, brand or barcode"
           }
           onChange={(e) => {
             search(e.target.value);
@@ -245,7 +255,18 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           }}
         />
       </label>
-      {mode === "india" ? (
+      {mode === "chennai" ? (
+        <Chennai
+          query={query}
+          items={items}
+          open={(name) => {
+            change("all");
+            more(12);
+            search(name);
+            switchMode("packages");
+          }}
+        />
+      ) : mode === "india" ? (
         <IndianBrands
           query={query}
           items={items}

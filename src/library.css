@@ -121,3 +121,30 @@
 .catalog .india-intro p {
   margin: 8px 0;
 }
+.catalog .chennai-photo .row {
+  justify-content: space-between;
+}
+.catalog .chennai-photo small {
+  font-size: 13px;
+  color: #595778;
+}
+.catalog .photo-views {
+  display: flex;
+  gap: 6px;
+  background: #f1effb;
+  padding: 4px;
+  border-radius: 16px;
+}
+.catalog .photo-views button {
+  margin: 0;
+  flex: 1;
+  padding: 6px;
+  font-size: 14px;
+}
+.catalog .photo-views button[aria-pressed="true"] {
+  background: #5636c7;
+  color: white;
+}
+.catalog .chennai-photo > button {
+  margin: 0;
+}
