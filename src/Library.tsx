@@ -1,0 +1,283 @@
+import { useEffect, useState, useMemo } from "react";
+import { BookOpen, Package, Search, ShieldCheck } from "lucide-react";
+import type { Props, Row } from "./api";
+import { matches, verified, type Concept } from "./catalogue";
+import "./library.css";
+
+function Reference({ query }: { query: string }) {
+  const [data, set] = useState<{ records: Concept[]; fetched: string }>(),
+    [failed, fail] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/rxnorm.json", { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+      .then((v) => {
+        if (!Array.isArray(v.records)) throw Error();
+        set(v);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) fail(true);
+      });
+    return () => controller.abort();
+  }, []);
+  const rows = useMemo(
+    () =>
+      query.trim().length >= 2
+        ? data?.records.filter(
+            ([code, name]) =>
+              code === query.trim() || matches(name, query, true),
+          )
+        : [],
+    [data, query],
+  );
+  return (
+    <section className="reference">
+      <h2>Drug reference</h2>
+      <p>
+        US RxNorm names, strengths and forms. These entries do not confirm local
+        availability or a package match.
+      </p>
+      {failed ? (
+        <p role="alert">Reference unavailable. Reload and try again.</p>
+      ) : !data ? (
+        <p role="status">Loading reference…</p>
+      ) : (
+        <>
+          <small>
+            {data.records.length.toLocaleString("en-IN")} entries · Snapshot{" "}
+            {data.fetched}
+          </small>
+          <p role="status">
+            {query.trim().length < 2
+              ? "Enter at least two characters. Try metformin 500 mg."
+              : rows?.length
+                ? "Showing " +
+                  Math.min(40, rows.length) +
+                  " of " +
+                  rows.length +
+                  " matches"
+                : "No matches. Try the generic name."}
+          </p>
+          {query.toLowerCase().includes("paracetamol") && (
+            <p>Includes acetaminophen, the US name for paracetamol.</p>
+          )}
+          <ul>
+            {rows?.slice(0, 40).map(([id, name]) => (
+              <li key={id}>
+                {name}
+                <small>RxCUI {id}</small>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <small>
+        Source ·{" "}
+        <a
+          href="https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html"
+          target="_blank"
+          rel="noreferrer"
+        >
+          RxNorm API terms
+        </a>
+        . Public data from the US National Library of Medicine, NIH, HHS. The
+        library does not endorse this application or take responsibility for it.
+      </small>
+    </section>
+  );
+}
+function Card({
+  m,
+  run,
+  canReview,
+}: {
+  m: Row;
+  run: Props["run"];
+  canReview: boolean;
+}) {
+  const [loaded, set] = useState(""),
+    [error, fail] = useState(""),
+    [busy, wait] = useState(false);
+  const ready = m.url && loaded === m.url,
+    approved = verified(m);
+  const title = [m.brand_name, m.strength].join(" ");
+  const test =
+    m.brand_name?.startsWith("QA ") && m.manufacturer === "MedMate QA";
+  return (
+    <section className="pack">
+      {m.url && error !== m.url ? (
+        <a
+          href={m.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={"Enlarge " + title}
+        >
+          <img
+            loading="lazy"
+            src={m.url}
+            alt={title + " package"}
+            onLoad={() => set(m.url)}
+            onError={() => fail(m.url)}
+          />
+        </a>
+      ) : (
+        <p role="alert">Photo unavailable. Refresh before review.</p>
+      )}
+      <strong className={approved ? "confirmed" : ""}>
+        {test
+          ? "Retired test record"
+          : approved
+            ? "Verified"
+            : "Awaiting review"}
+      </strong>
+      <h2>{title}</h2>
+      <div>
+        {m.generic_name} · {m.dosage_form}
+      </div>
+      <small>{m.manufacturer || "Manufacturer not recorded"}</small>
+      <details>
+        <summary>Photo source and rights</summary>
+        {/^https?:\/\//i.test(m.source) && (
+          <a href={m.source} target="_blank" rel="noreferrer">
+            Original source
+          </a>
+        )}
+        <p>{m.credit}</p>
+        <small>{m.licence}</small>
+      </details>
+      {canReview && !approved && !test && (
+        <form
+          key={m.photo}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!ready || busy) return;
+            wait(true);
+            try {
+              await run("verify", { id: m.id });
+            } finally {
+              wait(false);
+            }
+          }}
+        >
+          <label>
+            <input required type="checkbox" disabled={!ready} /> I checked the
+            exact product, strength, form and manufacturer against the package.
+          </label>
+          <button disabled={!ready || busy}>
+            <ShieldCheck />
+            Confirm package match
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+export function Library({ state, run }: Pick<Props, "state" | "run">) {
+  const [reference, switchMode] = useState(false),
+    [filter, change] = useState("all"),
+    [query, search] = useState(""),
+    [limit, more] = useState(12);
+  const items: Row[] = (state.library || []).filter(
+    (m: Row) => m.manufacturer !== "MedMate QA",
+  );
+  const results = items.filter(
+    (m) =>
+      (filter === "all" || verified(m) === (filter === "verified")) &&
+      matches(
+        [
+          m.generic_name,
+          m.brand_name,
+          m.strength,
+          m.dosage_form,
+          m.manufacturer,
+          m.barcode,
+        ].join(" "),
+        query,
+      ),
+  );
+  return (
+    <div className="catalog">
+      <div className="row">
+        <button
+          className="light"
+          aria-pressed={!reference}
+          onClick={() => switchMode(false)}
+        >
+          <Package />
+          Packages ({items.length})
+        </button>
+        <button
+          className="light"
+          aria-pressed={reference}
+          onClick={() => switchMode(true)}
+        >
+          <BookOpen />
+          Drug reference
+        </button>
+      </div>
+      <label className="find">
+        <Search />
+        <input
+          type="search"
+          aria-label="Search medicine catalogue"
+          value={query}
+          placeholder={
+            reference
+              ? "Generic name, strength or RxCUI"
+              : "Name, strength, brand or barcode"
+          }
+          onChange={(e) => {
+            search(e.target.value);
+            more(12);
+          }}
+        />
+      </label>
+      {reference ? (
+        <Reference query={query} />
+      ) : (
+        <>
+          <div className="row">
+            <select
+              aria-label="Package status"
+              value={filter}
+              onChange={(e) => {
+                change(e.target.value);
+                more(12);
+              }}
+            >
+              <option value="all">All packages</option>
+              <option value="verified">Verified</option>
+              <option value="pending">Unverified</option>
+            </select>
+            <span role="status">
+              {results.length} shown in search · {items.filter(verified).length}{" "}
+              verified in library
+            </span>
+          </div>
+          {!results.length && (
+            <section>
+              No matching packages. Check the drug reference for names and
+              strengths.
+            </section>
+          )}
+          <div className="pack-grid">
+            {results.slice(0, limit).map((m) => (
+              <Card
+                key={m.id}
+                m={m}
+                run={run}
+                canReview={state.role === "pharmacist"}
+              />
+            ))}
+          </div>
+          {results.length > limit && (
+            <button onClick={() => more(limit + 12)}>Show more packages</button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

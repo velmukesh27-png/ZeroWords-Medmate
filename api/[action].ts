@@ -133,6 +133,30 @@ app.post("/api/:action", async (req, res) => {
     if (error) throw Error("Denied");
     return data;
   }
+  if (a === "verify") {
+    const { data: actor } = await cloud
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", u)
+      .maybeSingle();
+    if (actor?.role !== "pharmacist") return res.sendStatus(403);
+    const { data } = await cloud
+      .from("medicines")
+      .select("brand_name,manufacturer,medicine_images(image_storage_path)")
+      .eq("id", d.id)
+      .maybeSingle();
+    const photo = Array.isArray(data?.medicine_images)
+      ? data.medicine_images[0]
+      : (data?.medicine_images as { image_storage_path: string } | undefined);
+    if (
+      !data ||
+      data.manufacturer === "MedMate QA" ||
+      !photo?.image_storage_path
+    )
+      return res
+        .status(400)
+        .json({ error: "This package is unavailable for verification." });
+  }
   if (a === "workflows") {
     if ((await call("state", {})).role !== "administrator")
       return res.sendStatus(403);
@@ -180,19 +204,29 @@ app.post("/api/:action", async (req, res) => {
     result.providers = { Speech: "Device and offline voices" };
   if (a === "invite" || a === "handoff") result.token = code;
   if (a === "state") {
-    await Promise.all(
-      [
-        ...(result.queue || []),
-        ...(result.plans || []),
-        ...(result.library || []),
-      ].map(async (row) => {
-        const path = row.path || row.image_storage_path || row.photo;
-        if (path)
-          row.url = (
-            await cloud.storage.from("medical").createSignedUrl(path, 600)
-          ).data?.signedUrl;
-      }),
-    );
+    if (result.library)
+      result.library = result.library.filter(
+        (row: any) => row.manufacturer !== "MedMate QA",
+      );
+    const rows = [
+      ...(result.queue || []),
+      ...(result.plans || []),
+      ...(result.library || []),
+    ];
+    const getPath = (row: any) =>
+      row.path || row.image_storage_path || row.photo;
+    const paths = [...new Set<string>(rows.map(getPath).filter(Boolean))];
+    const urls = new Map<string, string>();
+    for (let i = 0; i < paths.length; i += 100) {
+      const batch = paths.slice(i, i + 100);
+      const { data } = await cloud.storage
+        .from("medical")
+        .createSignedUrls(batch, 600);
+      for (const file of data || [])
+        if (file.path && file.signedUrl && !file.error)
+          urls.set(file.path, file.signedUrl);
+    }
+    for (const row of rows) row.url = urls.get(getPath(row));
   }
   res.json(result);
 });
@@ -203,12 +237,10 @@ app.use(
     res: express.Response,
     _next: express.NextFunction,
   ) => {
-    res
-      .status(400)
-      .json({
-        error:
-          "Could not complete this action. Check the image, permissions and current prescription version.",
-      });
+    res.status(400).json({
+      error:
+        "Could not complete this action. Check the image, permissions and current prescription version.",
+    });
   },
 );
 export default app;

@@ -1,3 +1,5 @@
+import { Library } from "./Library";
+import { verified } from "./catalogue";
 import { Preview, Handoff, Summary } from "./clinical";
 
 import { Narration } from "./narration";
@@ -119,9 +121,7 @@ function ImageInput() {
   );
 }
 export function Records({ state, run, page }: Props) {
-  const [search, set] = useState(""),
-    [busy, wait] = useState(false);
-  const [uploadError, showError] = useState("");
+  const [search, set] = useState("");
   const [filter, change] = useState("all");
   const queue: Row[] = state.queue || [],
     cases = state.cases || {};
@@ -138,63 +138,14 @@ export function Records({ state, run, page }: Props) {
     patient = page === "Prescriptions";
   return (
     <>
-      {(patient || (library && state.role === "administrator")) && (
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const form = e.currentTarget;
-            const data = new FormData(form);
-            if (!String(data.get("barcode") ?? "").trim())
-              data.delete("barcode");
-            showError("");
-            wait(true);
-            try {
-              await run(patient ? "upload" : "add", {
-                ...Object.fromEntries(data),
-                image: await read(data.get("image") as File),
-                confirmed: true,
-              });
-              form.reset();
-            } catch (err) {
-              showError(String(err));
-              /* Preserve the selected file and form for retry. */
-            } finally {
-              wait(false);
-            }
-          }}
-        >
-          <h2>
-            {patient ? "Send for pharmacist review" : "Register a package"}
-          </h2>
-          {library && (
-            <Fields names="name brand strength form manufacturer barcode source licence credit" />
-          )}
-          <ImageInput />
-          {uploadError && <p role="alert">{uploadError}</p>}
-          <small>
-            JPEG, PNG or WebP · up to 5 MB. On mobile, choose camera or gallery.
-          </small>
-          <label>
-            <input type="checkbox" required />
-            {patient
-              ? "I agree to share this image with verified pharmacists for review."
-              : "I checked the source and have permission to use this photo."}
-          </label>
-          <button disabled={busy}>
-            {busy
-              ? "Processing…"
-              : patient
-                ? "Upload prescription"
-                : "Add to library"}
-          </button>
-        </form>
+      {library && state.role === "administrator" && (
+        <details>
+          <summary>Register a new package</summary>
+          <Upload patient={false} library run={run} />
+        </details>
       )}
-      {library && (
-        <input
-          placeholder="Search by name, brand or barcode"
-          onChange={(e) => set(e.target.value.toLowerCase())}
-        />
-      )}
+      {patient && <Upload patient library={false} run={run} />}
+      {library && <Library state={state} run={run} />}
       {!patient && !library && (
         <>
           <Summary
@@ -228,41 +179,8 @@ export function Records({ state, run, page }: Props) {
       {!library && !results.length && (
         <section>No matching prescriptions</section>
       )}
-      {(library ? state.library : results).map((q: Row) =>
-        library ? (
-          [q.generic_name, q.brand_name, q.barcode]
-            .join(" ")
-            .toLowerCase()
-            .includes(search) && (
-            <section key={q.id}>
-              {q.url && <img width="200" src={q.url} alt="Package" />}
-              <h2>
-                {q.generic_name} · {q.strength}
-              </h2>
-              {q.brand_name} · {q.dosage_form} · {q.manufacturer}
-              <p>
-                {q.source} · {q.licence} · {q.credit}
-              </p>
-              {q.checked ? (
-                "Verified"
-              ) : (
-                <>
-                  {config.demo && q.strength === "Unknown" ? (
-                    <p>
-                      On hold · Please supply a legible package and strength.
-                    </p>
-                  ) : (
-                    state.role === "pharmacist" && (
-                      <button onClick={() => run("verify", { id: q.id })}>
-                        Confirm package match
-                      </button>
-                    )
-                  )}
-                </>
-              )}
-            </section>
-          )
-        ) : (
+      {!library &&
+        results.map((q: Row) => (
           <section key={q.id} className="case">
             {cases[q.id] && <small>Patient · {cases[q.id].person}</small>}
             <h2>
@@ -302,8 +220,7 @@ export function Records({ state, run, page }: Props) {
               </details>
             )}
           </section>
-        ),
-      )}
+        ))}
     </>
   );
 }
@@ -446,16 +363,20 @@ function PrescriptionEditor({
             )}
           </div>
           <small>Once daily · Verify each medicine separately</small>
+          {!state.library.some(verified) && (
+            <p role="alert">
+              No verified packages yet. Open Library to check package photos
+              before reviewing a prescription.
+            </p>
+          )}
           <select aria-label="Verified medicine" name="medicine" required>
             <option value="">Choose verified package</option>
-            {state.library
-              .filter((g: Row) => g.checked)
-              .map((g: Row) => (
-                <option value={g.id} key={g.id}>
-                  {g.generic_name} {g.brand_name} {g.strength} {g.dosage_form}{" "}
-                  {g.manufacturer}
-                </option>
-              ))}
+            {state.library.filter(verified).map((g: Row) => (
+              <option value={g.id} key={g.id}>
+                {g.generic_name} {g.brand_name} {g.strength} {g.dosage_form}{" "}
+                {g.manufacturer}
+              </option>
+            ))}
           </select>
           <Fields names="dose route" />
           <select aria-label="Food" name="food" required>
@@ -538,5 +459,66 @@ function PrescriptionEditor({
         </button>
       </div>
     </div>
+  );
+}
+
+function Upload({
+  patient,
+  library,
+  run,
+}: {
+  patient: boolean;
+  library: boolean;
+  run: Props["run"];
+}) {
+  const [busy, wait] = useState(false);
+  const [uploadError, showError] = useState("");
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const data = new FormData(form);
+        if (!String(data.get("barcode") ?? "").trim()) data.delete("barcode");
+        showError("");
+        wait(true);
+        try {
+          await run(patient ? "upload" : "add", {
+            ...Object.fromEntries(data),
+            image: await read(data.get("image") as File),
+            confirmed: true,
+          });
+          form.reset();
+        } catch (err) {
+          showError(String(err));
+          /* Preserve the selected file and form for retry. */
+        } finally {
+          wait(false);
+        }
+      }}
+    >
+      <h2>{patient ? "Send for pharmacist review" : "Register a package"}</h2>
+      {library && (
+        <Fields names="name brand strength form manufacturer barcode source licence credit" />
+      )}
+      <ImageInput />
+      {uploadError && <p role="alert">{uploadError}</p>}
+      <small>
+        JPEG, PNG or WebP · up to 5 MB. On mobile, choose camera or gallery.
+      </small>
+      <label>
+        <input type="checkbox" required />
+        {patient
+          ? "I agree to share this image with verified pharmacists for review."
+          : "I checked the source and have permission to use this photo."}
+      </label>
+      <button disabled={busy}>
+        {busy
+          ? "Processing…"
+          : patient
+            ? "Upload prescription"
+            : "Add to library"}
+      </button>
+    </form>
   );
 }

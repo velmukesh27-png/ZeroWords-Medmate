@@ -5,7 +5,9 @@
   "scripts": {
     "build": "tsc && vite build",
     "dev": "pnpm run build && pnpm start",
-    "start": "node --import tsx run-local.mjs"
+    "start": "node --import tsx run-local.mjs",
+    "test": "node --import tsx --test scripts/catalogue.test.mjs",
+    "reference:refresh": "node scripts/refresh-reference.mjs"
   },
   "dependencies": {
     "@echogarden/espeak-ng-emscripten": "0.3.5",

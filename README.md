@@ -11,3 +11,18 @@ Vercel release for fictional test data. No demo logins or prescription text reco
 
 ## Features and boundaries
 React + TypeScript + Vite, Express on Vercel, Zod input validation, Sharp image processing, Supabase Auth + PostgreSQL + private Storage. Pictorial guidance, local narration templates, device speech or eSpeak fallback and prerecorded ElevenLabs navigation and practice prompts. No external AI receives prescription images in this build. No trained clinical model or arbitrary handwriting recognition. No public health-data deployment without a separate privacy and security review.
+
+## Shared catalogue
+Use this same checkout and Start-MedMate.ps1 for the connected local app and Vercel for production. Both read the same Supabase project. Writes on either side affect the same records. The separate workshop is intentionally isolated. Never commit credentials or cache signed image URLs.
+
+Administrators and pharmacists open Library. Packages are stored in medicines, medicine_images and dataset_sources with photos in the private medical bucket. An administrator can register another licensed package. Only a pharmacist can verify a package. Never approve based solely on search similarity or a reference photograph. Patients see the selected package on approved plans. Keep demo data fictional. Retired QA records are excluded.
+
+Drug reference uses a public snapshot of US RxNorm clinical drug names and RxCUIs. This is a dictionary, not Indian brand coverage. Reference queries run in the browser and never send prescription information to RxNav. Refresh deliberately with pnpm reference:refresh, run pnpm test and review the diff before deploying. Source https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllConceptsByTTY.html and terms https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html.
+
+For a new Supabase project with the schema installed, run node --env-file=.env.local scripts/packages.mjs PROJECT_REF from a trusted machine to load the three reviewed source files as unverified packages. Then run node --env-file=.env.local scripts/check-storage.mjs. Import checks original file hashes and uses stable IDs. It never grants verification or modifies an existing record. No service credentials are sent to image providers. Source credits, licence URLs and resizing details are stored with each photograph. Do not reimport on every build.
+
+* Welset-650, Dineshkumar Nallaveerappan, https://commons.wikimedia.org/wiki/File:Paracetamol_650.jpg (CC BY-SA 4.0, resized)
+* Diabetmin, Abdsomod, https://commons.wikimedia.org/wiki/File:Diabetmin.jpg (CC0, rotated and resized)
+* Panadol, JIP, https://commons.wikimedia.org/wiki/File:Panadol_500_mg.jpg (CC BY-SA 4.0, resized)
+
+The two CC BY-SA image derivatives are available under https://creativecommons.org/licenses/by-sa/4.0/. CC0 dedication https://creativecommons.org/publicdomain/zero/1.0/. Manufacturer data for these imports has not been validated. Photographs are illustrative and may differ from current packaging.
