@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { chennai } from "./chennai-data";
 import { api, type Row } from "./api";
-import { matches, verified } from "./catalogue";
+import { matches, missingDetails, verified } from "./catalogue";
 import { RefreshCw, Images } from "lucide-react";
 type Group = (typeof chennai)[number];
 type Links = Record<string, string>;
@@ -66,9 +66,20 @@ function Photograph({
           ))}
         </div>
       )}
+      {index === 0 && record && (
+        <small>
+          {[record.brand_name, record.generic_name, record.strength]
+            .filter(Boolean)
+            .join(" · ")}
+        </small>
+      )}{" "}
       {record && index === 0 ? (
         <button className="light" onClick={() => open(record.brand_name)}>
-          {verified(record) ? "View verified package" : "View pending package"}
+          {verified(record)
+            ? "View verified package"
+            : missingDetails(record).length
+              ? "View incomplete reference"
+              : "View pending package"}
         </button>
       ) : (
         <small>Reference photo only</small>
@@ -159,7 +170,8 @@ export function Chennai({
         <span role="status">
           {status === "loading"
             ? "Loading photos…"
-            : groups.length + " matching labels"}
+            : groups.length +
+              (groups.length === 1 ? " matching label" : " matching labels")}
         </span>
         <button
           className="light"

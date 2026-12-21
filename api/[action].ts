@@ -143,7 +143,9 @@ app.post("/api/:action", async (req, res) => {
     if (actor?.role !== "pharmacist") return res.sendStatus(403);
     const { data } = await cloud
       .from("medicines")
-      .select("brand_name,manufacturer,medicine_images(image_storage_path)")
+      .select(
+        "brand_name,manufacturer,generic_name,strength,dosage_form,medicine_images(image_storage_path)",
+      )
       .eq("id", d.id)
       .maybeSingle();
     const photo = Array.isArray(data?.medicine_images)
@@ -152,7 +154,15 @@ app.post("/api/:action", async (req, res) => {
     if (
       !data ||
       data.manufacturer === "MedMate QA" ||
-      !photo?.image_storage_path
+      !photo?.image_storage_path ||
+      (photo.image_storage_path.startsWith("pharmassist-v1/") &&
+        ![
+          data.brand_name,
+          data.manufacturer,
+          data.generic_name,
+          data.strength,
+          data.dosage_form,
+        ].every((v) => v?.trim()))
     )
       return res
         .status(400)

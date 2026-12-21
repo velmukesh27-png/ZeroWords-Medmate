@@ -1,4 +1,4 @@
-// Pinned raw objects from Pharmassist v1. Never match additional products by filename.
+// Photo 1 anchors each draft. Blank fields are unknown and stored as NULL.
 export const chennai = [
   {
     label: "Acemiz",
@@ -16,23 +16,30 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: [
+      "Acemiz Plus",
+      "Aceclofenac + Paracetamol",
+      "100 mg + 325 mg",
+      "Tablet",
+    ],
   },
   {
     label: "Allegra",
     photos: [
-      {
-        object: "IMG000064",
-        hash: "5289941d2031191c17db8b59c524bcb2cbe8aec9493a25480855c505d5221a17",
-        id: "7f1268f9-0b5e-4133-8d36-1e3955889bfa",
-        rotation: 0,
-      },
       {
         object: "IMG000057",
         hash: "92d2a0a1bafe184334a5fa84c201e818ca3243ec4eee0469483a92fb81cb3030",
         id: "978c3ae1-0b6e-4007-86b1-e6102813d1f3",
         rotation: 0,
       },
+      {
+        object: "IMG000064",
+        hash: "5289941d2031191c17db8b59c524bcb2cbe8aec9493a25480855c505d5221a17",
+        id: "7f1268f9-0b5e-4133-8d36-1e3955889bfa",
+        rotation: 0,
+      },
     ],
+    product: ["Allegra 180", "Fexofenadine hydrochloride", "180 mg", "Tablet"],
   },
   {
     label: "Alprax 0-25",
@@ -50,23 +57,25 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Alprax 0.25", "Alprazolam", "0.25 mg", "Tablet"],
   },
   {
     label: "Amalong",
     photos: [
-      {
-        object: "IMG000299",
-        hash: "002428dcb1d0df0bbcd3d863069250c48e7e7577794239bbc96b1572d56471e2",
-        id: "c49a37f7-1cdc-4743-921c-503e08c5e8d1",
-        rotation: 0,
-      },
       {
         object: "IMG000233",
         hash: "39ee0d5b867d673638dac5371bb4d37732acd2b343e1cfe4c0997a968755ac62",
         id: "0481a8fb-13f1-4a13-b02d-6ce13407bfde",
         rotation: 0,
       },
+      {
+        object: "IMG000299",
+        hash: "002428dcb1d0df0bbcd3d863069250c48e7e7577794239bbc96b1572d56471e2",
+        id: "c49a37f7-1cdc-4743-921c-503e08c5e8d1",
+        rotation: 0,
+      },
     ],
+    product: ["Amlong", "Amlodipine", "5 mg", "Tablet", "Micro Labs"],
   },
   {
     label: "Atarax",
@@ -84,6 +93,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Atarax 10", "Hydroxyzine hydrochloride", "10 mg", "Tablet"],
   },
   {
     label: "Becozinc",
@@ -100,6 +110,12 @@ export const chennai = [
         id: "3017c47e-f6ad-4171-bd09-c4838723136a",
         rotation: 0,
       },
+    ],
+    product: [
+      "Becozinc",
+      "Zinc + Vitamin B complex + Vitamin C",
+      "",
+      "Capsule",
     ],
   },
   {
@@ -118,6 +134,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Bifilac", "", "", "Capsule"],
   },
   {
     label: "Canitiz",
@@ -135,6 +152,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Canitiz", "", "", "Tablet"],
   },
   {
     label: "Cetzine",
@@ -152,6 +170,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Cetzine", "Cetirizine hydrochloride", "10 mg", "Tablet"],
   },
   {
     label: "Ciplar 10",
@@ -169,6 +188,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Ciplar-10", "Propranolol hydrochloride", "10 mg", "Tablet"],
   },
   {
     label: "Cofsils",
@@ -186,6 +206,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Cofsils", "", "", "Lozenge"],
   },
   {
     label: "Cranmed",
@@ -203,6 +224,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Cranmed", "Cranberry + D-mannose", "", "Capsule"],
   },
   {
     label: "Cyclopam",
@@ -220,22 +242,30 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Cyclopam", "", "", ""],
   },
   {
     label: "D-Rise",
     photos: [
-      {
-        object: "IMG004493",
-        hash: "553827c52ca589a367ec55b86b37b6ce998c971d8a4f62d576437f989040bb0b",
-        id: "50aecffe-1d06-4b53-ab1c-74acefdf2ccc",
-        rotation: 0,
-      },
       {
         object: "IMG001177",
         hash: "75485db251752a9169b87edab7d80c42bfc3ac31b660f95172f3c441eca54729",
         id: "7d6d9681-24d1-42d3-9b45-edb04f269618",
         rotation: 0,
       },
+      {
+        object: "IMG004493",
+        hash: "553827c52ca589a367ec55b86b37b6ce998c971d8a4f62d576437f989040bb0b",
+        id: "50aecffe-1d06-4b53-ab1c-74acefdf2ccc",
+        rotation: 0,
+      },
+    ],
+    product: [
+      "D-Rise 60K",
+      "Cholecalciferol (Vitamin D3)",
+      "60000 IU",
+      "Soft gelatin capsule",
+      "Softech Pharma Pvt. Ltd.",
     ],
   },
   {
@@ -254,6 +284,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: [
+      "D-Well AQ",
+      "Cholecalciferol (Vitamin D3)",
+      "60000 IU",
+      "Capsule",
+      "Sun Pharma Laboratories Ltd.",
+    ],
   },
   {
     label: "D3 More 2K",
@@ -271,6 +308,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["D3 More 2K", "Vitamin D3", "2000 IU", "Chewable tablet"],
   },
   {
     label: "Dolo-650",
@@ -342,23 +380,25 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Etoshine 90", "Etoricoxib", "90 mg", "Tablet"],
   },
   {
     label: "Etoshine MR",
     photos: [
-      {
-        object: "IMG004544",
-        hash: "661b58a91bf7c2b30199528112280dbac776c5b79bc32e14ffb1ca24e5c10589",
-        id: "a460cb93-c057-4b15-adf3-f0cd93a97fc2",
-        rotation: 0,
-      },
       {
         object: "IMG004859",
         hash: "1d179b7927d931b9aa89093aafcf81ce2ddb2d8d2a6ece689bc1aae612adc41c",
         id: "44bb9cd5-e8ff-4b47-960e-a8f7a1299d1d",
         rotation: 0,
       },
+      {
+        object: "IMG004544",
+        hash: "661b58a91bf7c2b30199528112280dbac776c5b79bc32e14ffb1ca24e5c10589",
+        id: "a460cb93-c057-4b15-adf3-f0cd93a97fc2",
+        rotation: 0,
+      },
     ],
+    product: ["Etoshine MR", "", "", "Tablet"],
   },
   {
     label: "Folvite",
@@ -376,6 +416,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Folvite", "", "", "Tablet"],
   },
   {
     label: "Gelusil",
@@ -393,22 +434,29 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Gelusil Original", "", "", "Chewable tablet"],
   },
   {
     label: "Gestorab",
     photos: [
-      {
-        object: "IMG002108",
-        hash: "e18299ec9ff08b73d76c3f9575eb4c001490a4aeeb3bd8a09f44a3af51d88b79",
-        id: "aa2ffba8-5873-4748-b0dd-f8c5aacf01a9",
-        rotation: 0,
-      },
       {
         object: "IMG002106",
         hash: "cab436ed31713f97d07d53b7c1098623eba0cfbc0dc5412be9ef3630b1cfd4d9",
         id: "425527b0-8bd1-469f-a71a-2444d665b7cf",
         rotation: 0,
       },
+      {
+        object: "IMG002108",
+        hash: "e18299ec9ff08b73d76c3f9575eb4c001490a4aeeb3bd8a09f44a3af51d88b79",
+        id: "aa2ffba8-5873-4748-b0dd-f8c5aacf01a9",
+        rotation: 0,
+      },
+    ],
+    product: [
+      "Gestorab D",
+      "Rabeprazole sodium + Domperidone (SR)",
+      "",
+      "Capsule",
     ],
   },
   {
@@ -426,6 +474,12 @@ export const chennai = [
         id: "be6fe218-124d-42ef-8262-b6f5efa50439",
         rotation: 0,
       },
+    ],
+    product: [
+      "GlimiSave M 0.5",
+      "Glimepiride + Metformin hydrochloride (prolonged release)",
+      "0.5 mg + 500 mg",
+      "Tablet",
     ],
   },
   {
@@ -462,6 +516,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["M-Strong", "", "", "Capsule"],
   },
   {
     label: "Meftal 250 DT",
@@ -479,39 +534,52 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: [
+      "Meftal 250 DT",
+      "Mefenamic acid",
+      "250 mg",
+      "Dispersible tablet",
+    ],
   },
   {
     label: "Melecobalamine",
     photos: [
-      {
-        object: "IMG002449",
-        hash: "b81092728ff9f31e1741f13d3cef44f640e66aa9649161d269780cbceb41770e",
-        id: "97f9e8df-b226-4547-9d25-6808ff6fb9ab",
-        rotation: 0,
-      },
       {
         object: "IMG002477",
         hash: "1611576c8ae7f449cfb297e15a80235a4366c0d713b352e09274b88e6df03219",
         id: "408e2454-83bf-4f5a-9989-5c4be3f0a788",
         rotation: 0,
       },
+      {
+        object: "IMG002449",
+        hash: "b81092728ff9f31e1741f13d3cef44f640e66aa9649161d269780cbceb41770e",
+        id: "97f9e8df-b226-4547-9d25-6808ff6fb9ab",
+        rotation: 0,
+      },
     ],
+    product: ["Methycobal", "Mecobalamin", "500 mcg", "Tablet"],
   },
   {
     label: "Menoease",
     photos: [
-      {
-        object: "IMG002527",
-        hash: "aadd92ab3ee66eb3192eb6641b179f05a86d77a941095f0f468dda5d819cbb56",
-        id: "5e8985fd-8034-474c-a196-09748fac48a0",
-        rotation: 0,
-      },
       {
         object: "IMG002521",
         hash: "ac7ba2ab3b8569778a0ea449410075784a86b5c2cc3d6d2972fb4bbae9ce775c",
         id: "da300474-bf4c-4ffa-8aa9-dbd9eca95369",
         rotation: 0,
       },
+      {
+        object: "IMG002527",
+        hash: "aadd92ab3ee66eb3192eb6641b179f05a86d77a941095f0f468dda5d819cbb56",
+        id: "5e8985fd-8034-474c-a196-09748fac48a0",
+        rotation: 0,
+      },
+    ],
+    product: [
+      "Menoease",
+      "Soy isoflavones + Multivitamins + Minerals + Carotenoids",
+      "",
+      "Capsule",
     ],
   },
   {
@@ -530,6 +598,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Metrogyl 200", "Metronidazole", "200 mg", "Tablet"],
   },
   {
     label: "Montair",
@@ -547,6 +616,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Montair 5", "Montelukast", "5 mg", "Chewable tablet"],
   },
   {
     label: "Muvera",
@@ -564,22 +634,29 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Muvera 15", "Meloxicam", "15 mg", "Tablet"],
   },
   {
     label: "Mysopas",
     photos: [
-      {
-        object: "IMG004646",
-        hash: "fb7e932a3ab8bf9ee44b7f324e02b6a90a7ecb5c000e2922195148538d901bcc",
-        id: "46f03e26-231d-4ab2-941f-3ca874b12e27",
-        rotation: 0,
-      },
       {
         object: "IMG002861",
         hash: "c1707838f96940c6ad4e425258503e89c39d79681e46c727ce6862ca75b6a79c",
         id: "cbc0f3f3-3560-46ef-9ad2-c3ddba60df32",
         rotation: 0,
       },
+      {
+        object: "IMG004646",
+        hash: "fb7e932a3ab8bf9ee44b7f324e02b6a90a7ecb5c000e2922195148538d901bcc",
+        id: "46f03e26-231d-4ab2-941f-3ca874b12e27",
+        rotation: 0,
+      },
+    ],
+    product: [
+      "Myospas",
+      "Chlorzoxazone + Paracetamol",
+      "250 mg + 500 mg",
+      "Tablet",
     ],
   },
   {
@@ -646,6 +723,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["PAN-D", "", "", ""],
   },
   {
     label: "Paracip-650",
@@ -669,18 +747,19 @@ export const chennai = [
     label: "Redotil",
     photos: [
       {
-        object: "IMG004943",
-        hash: "09c28b09d7f78cd439960dcdb9e9b7c5891e886847c5d783bedc92bab560855f",
-        id: "7e4c5641-7841-4ae1-bf2f-904378f76c5a",
-        rotation: 0,
-      },
-      {
         object: "IMG004686",
         hash: "ae8267b3145f5d021dd8dba4510e1df174ee9052811e2686deb5571fdb792d58",
         id: "35c50d64-47d4-4b72-88e7-5c119880aa5a",
         rotation: 0,
       },
+      {
+        object: "IMG004943",
+        hash: "09c28b09d7f78cd439960dcdb9e9b7c5891e886847c5d783bedc92bab560855f",
+        id: "7e4c5641-7841-4ae1-bf2f-904378f76c5a",
+        rotation: 0,
+      },
     ],
+    product: ["Redotil", "Racecadotril", "100 mg", "Capsule"],
   },
   {
     label: "Shelcal 500",
@@ -698,23 +777,25 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Shelcal 500", "Calcium + Vitamin D3", "", "Tablet"],
   },
   {
     label: "Sibelium 10mg",
     photos: [
-      {
-        object: "IMG004954",
-        hash: "20f5d172ee439a0fdc2ba37c4db0c0e18861500274b71962fca97771062460fd",
-        id: "c932cbb5-0422-4742-a51f-8dc0963ce1c7",
-        rotation: 0,
-      },
       {
         object: "IMG003506",
         hash: "b926e5bf13244f34de33dbd47f503574423d29b7c22353ea497773670a894e64",
         id: "1cd48f1a-cc9c-4c73-bb1e-893edfad82f4",
         rotation: 0,
       },
+      {
+        object: "IMG004954",
+        hash: "20f5d172ee439a0fdc2ba37c4db0c0e18861500274b71962fca97771062460fd",
+        id: "c932cbb5-0422-4742-a51f-8dc0963ce1c7",
+        rotation: 0,
+      },
     ],
+    product: ["Sibelium 10", "Flunarizine", "10 mg", "Tablet"],
   },
   {
     label: "Sompraz",
@@ -732,6 +813,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Sompraz 40", "Esomeprazole", "40 mg", "Tablet"],
   },
   {
     label: "Strepsils",
@@ -749,40 +831,43 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Strepsils", "", "", "Lozenge"],
   },
   {
     label: "Tayo60k",
     photos: [
-      {
-        object: "IMG003798",
-        hash: "2f074dd0c5b1571325ae3c82f623bee69235139d0b98d58a8d769cd0c3a6f27e",
-        id: "61302be3-f9cb-4f27-ba70-f7cc8ae175c8",
-        rotation: 0,
-      },
       {
         object: "IMG004969",
         hash: "81c6b6752923dcc89a3dcfb9fb675d6391e2ea8b1b5cc38e2bc9aa8163b84707",
         id: "17b68e83-8fa0-4cf7-8f45-2fe4bf5c103d",
         rotation: 0,
       },
+      {
+        object: "IMG003798",
+        hash: "2f074dd0c5b1571325ae3c82f623bee69235139d0b98d58a8d769cd0c3a6f27e",
+        id: "61302be3-f9cb-4f27-ba70-f7cc8ae175c8",
+        rotation: 0,
+      },
     ],
+    product: ["Tayo 60K", "Cholecalciferol (Vitamin D3)", "", ""],
   },
   {
     label: "Tendonease",
     photos: [
-      {
-        object: "IMG003881",
-        hash: "7d127e94868b0a433f15c7e5f3a79481e3b400767e113c795a4344a3bdf49d9a",
-        id: "dd048c9f-ee55-4747-9568-ccbc60cd68b8",
-        rotation: 0,
-      },
       {
         object: "IMG004971",
         hash: "56bebf6ac723f28e73bb788329227154a13f8a9c7b67f40f7729df56a6dd95b9",
         id: "5fc108b4-3a5d-47be-bc98-d1a7ad4e49dc",
         rotation: 0,
       },
+      {
+        object: "IMG003881",
+        hash: "7d127e94868b0a433f15c7e5f3a79481e3b400767e113c795a4344a3bdf49d9a",
+        id: "dd048c9f-ee55-4747-9568-ccbc60cd68b8",
+        rotation: 0,
+      },
     ],
+    product: ["Tendoease", "", "", "Tablet"],
   },
   {
     label: "Udapa-Trio",
@@ -799,6 +884,13 @@ export const chennai = [
         id: "581c9e5f-83e0-46d8-8204-0cc4eddc3725",
         rotation: 0,
       },
+    ],
+    product: [
+      "Udapa-Trio",
+      "Dapagliflozin + Sitagliptin + Metformin hydrochloride (extended release)",
+      "10 mg + 100 mg + 500 mg",
+      "Tablet",
+      "Exemed Pharmaceuticals",
     ],
   },
   {
@@ -817,6 +909,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Unienzyme", "", "", "Tablet"],
   },
   {
     label: "Velgut",
@@ -834,6 +927,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Velgut", "Prebiotic + Probiotic", "", "Capsule"],
   },
   {
     label: "Vitamin E",
@@ -851,22 +945,30 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Vitamin E", "Vitamin E", "", ""],
   },
   {
     label: "Vomikind",
     photos: [
-      {
-        object: "IMG004989",
-        hash: "486a4ecc08250b480e286bfcbf5bb380d83bf045dbfe2229a4eaa90bd4242106",
-        id: "bdb3c9c4-7bac-4cee-890d-9e8ece4efb10",
-        rotation: 0,
-      },
       {
         object: "IMG004136",
         hash: "5d3e2b09d6bf539af4d281f54f0e1024d352a7afdb820e5f1c00632689de847e",
         id: "835dbfb4-4a74-46d0-b849-fa6bd6c1dc3a",
         rotation: 0,
       },
+      {
+        object: "IMG004989",
+        hash: "486a4ecc08250b480e286bfcbf5bb380d83bf045dbfe2229a4eaa90bd4242106",
+        id: "bdb3c9c4-7bac-4cee-890d-9e8ece4efb10",
+        rotation: 0,
+      },
+    ],
+    product: [
+      "Vomikind MD 4",
+      "Ondansetron",
+      "4 mg",
+      "Orally disintegrating tablet",
+      "Mankind Pharma Ltd.",
     ],
   },
   {
@@ -885,6 +987,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
+    product: ["Zincovit", "", "", ""],
   },
   {
     label: "Zofer",
@@ -901,6 +1004,13 @@ export const chennai = [
         id: "375fbcb5-938b-44ef-8b4b-5e25d04aeb77",
         rotation: 0,
       },
+    ],
+    product: [
+      "Zofer 4",
+      "Ondansetron",
+      "4 mg",
+      "Tablet",
+      "Sun Pharma Laboratories Ltd.",
     ],
   },
 ];

@@ -1,3 +1,16 @@
+export function missingDetails(m: Record<string, unknown>) {
+  if (typeof m.photo !== "string" || !m.photo.startsWith("pharmassist-v1/"))
+    return [];
+  return Object.entries({
+    brand_name: "brand",
+    generic_name: "ingredients",
+    strength: "strength",
+    dosage_form: "form",
+    manufacturer: "manufacturer",
+  })
+    .filter(([key]) => typeof m[key] !== "string" || !m[key].trim())
+    .map(([, label]) => label);
+}
 export type Concept = [string, string];
 const normalize = (s: string) =>
   s

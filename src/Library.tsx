@@ -1,9 +1,10 @@
+import { chennai } from "./chennai-data";
 import { Chennai } from "./Chennai";
 import { IndianBrands } from "./IndianBrands";
 import { useEffect, useState, useMemo } from "react";
 import { BookOpen, Package, Search, ShieldCheck } from "lucide-react";
 import type { Props, Row } from "./api";
-import { matches, verified, type Concept } from "./catalogue";
+import { matches, missingDetails, verified, type Concept } from "./catalogue";
 import "./library.css";
 
 function Reference({ query }: { query: string }) {
@@ -91,6 +92,9 @@ function Reference({ query }: { query: string }) {
     </section>
   );
 }
+const sourceLabels = new Map(
+  chennai.map((g) => ["pharmassist-v1/" + g.photos[0].hash + ".jpg", g.label]),
+);
 function Card({
   m,
   run,
@@ -105,6 +109,8 @@ function Card({
     [busy, wait] = useState(false);
   const ready = m.url && loaded === m.url,
     approved = verified(m);
+  const missing = missingDetails(m);
+  const label = sourceLabels.get(m.photo);
   const title = [m.brand_name, m.strength].join(" ");
   const test =
     m.brand_name?.startsWith("QA ") && m.manufacturer === "MedMate QA";
@@ -133,13 +139,17 @@ function Card({
           ? "Retired test record"
           : approved
             ? "Verified"
-            : "Awaiting review"}
+            : missing.length
+              ? "Incomplete reference"
+              : "Awaiting review"}
       </strong>
       <h2>{title}</h2>
-      <div>
-        {m.generic_name} · {m.dosage_form}
-      </div>
-      <small>{m.manufacturer || "Manufacturer not recorded"}</small>
+      <div>{[m.generic_name, m.dosage_form].filter(Boolean).join(" · ")}</div>
+      {label && <small>Chennai dataset · {label}</small>}
+      {missing.length > 0 && (
+        <p>Review blocked. Missing {missing.join(", ")}.</p>
+      )}
+      {m.manufacturer && <small>{m.manufacturer}</small>}
       <details>
         <summary>Photo source and rights</summary>
         {/^https?:\/\//i.test(m.source) && (
@@ -150,7 +160,7 @@ function Card({
         <p>{m.credit}</p>
         <small>{m.licence}</small>
       </details>
-      {canReview && !approved && !test && (
+      {canReview && !missing.length && !approved && !test && (
         <form
           key={m.photo}
           onSubmit={async (e) => {
@@ -187,7 +197,12 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
   );
   const results = items.filter(
     (m) =>
-      (filter === "all" || verified(m) === (filter === "verified")) &&
+      (filter === "all" ||
+        (filter === "incomplete"
+          ? missingDetails(m).length > 0
+          : filter === "chennai"
+            ? sourceLabels.has(m.photo)
+            : verified(m) === (filter === "verified"))) &&
       matches(
         [
           m.generic_name,
@@ -196,6 +211,7 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           m.dosage_form,
           m.manufacturer,
           m.barcode,
+          sourceLabels.get(m.photo),
         ].join(" "),
         query,
       ),
@@ -290,6 +306,11 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
               }}
             >
               <option value="all">All packages</option>
+              <option value="chennai">
+                Chennai packages (
+                {items.filter((m) => sourceLabels.has(m.photo)).length})
+              </option>
+              <option value="incomplete">Incomplete references</option>
               <option value="verified">Verified</option>
               <option value="pending">Unverified</option>
             </select>

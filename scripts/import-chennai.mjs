@@ -132,7 +132,9 @@ await insert("dataset_sources", [
     attribution: credit,
   },
 ]);
-const packs = chennai.filter((g) => g.product);
+const packs = chennai;
+assert.equal(packs.length, 53);
+assert.equal(new Set(packs.map((g) => g.product[0])).size, 53);
 await insert(
   "medicines",
   packs.map((g) => {
@@ -141,9 +143,9 @@ await insert(
     return {
       id: uuid("package" + g.photos[0].hash),
       brand_name,
-      generic_name,
-      strength,
-      dosage_form,
+      generic_name: generic_name || null,
+      strength: strength || null,
+      dosage_form: dosage_form || null,
       reference_source: source,
       ...(manufacturer ? { manufacturer } : {}),
     };
@@ -164,14 +166,17 @@ const saved = ok(
   await db
     .from("medicines")
     .select(
-      "verification_status,medicine_images(verification_status,image_storage_path)",
+      "id,verification_status,medicine_images(verification_status,image_storage_path)",
     )
     .eq("reference_source", source),
 );
 assert.equal(saved.length, packs.length);
 assert.ok(
-  saved.every((m) =>
-    m.medicine_images?.image_storage_path.startsWith(prefix + "/"),
+  packs.every(
+    ({ photos: [p] }) =>
+      saved.find((m) => m.id === uuid("package" + p.hash))?.medicine_images
+        ?.image_storage_path ===
+      prefix + "/" + p.hash + ".jpg",
   ),
 );
 console.log(

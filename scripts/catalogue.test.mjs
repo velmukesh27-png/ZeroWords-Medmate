@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { matches, verified } from "../src/catalogue.ts";
+import { matches, missingDetails, verified } from "../src/catalogue.ts";
 const { records } = JSON.parse(readFileSync("public/rxnorm.json", "utf8"));
 test("snapshot identifiers and names", () => {
   assert.ok(records.length > 1000);
@@ -99,10 +99,32 @@ test("Chennai gallery contains unique, traceable original selections", () => {
       (p) => /^IMG\d{6}$/.test(p.object) && /^[a-f0-9]{64}$/.test(p.hash),
     ),
   );
-  assert.equal(chennai.filter((g) => g.product).length, 8);
+  assert.equal(chennai.filter((g) => g.product).length, 53);
   const pan = chennai.find((g) => g.label === "Pan-D");
   assert.equal(pan.photos.length, 1);
-  assert.equal(pan.product, undefined);
+  assert.equal(pan.product[2], "");
+  assert.equal(new Set(chennai.map((g) => g.product[0])).size, 53);
+  for (const {
+    product: [brand_name, generic_name, strength, dosage_form, manufacturer],
+    photos,
+  } of chennai) {
+    const row = {
+      brand_name,
+      generic_name,
+      strength,
+      dosage_form,
+      manufacturer,
+      photo: "pharmassist-v1/" + photos[0].hash + ".jpg",
+    };
+    assert.equal(
+      missingDetails(row).length,
+      [brand_name, generic_name, strength, dosage_form, manufacturer].filter(
+        (v) => !v,
+      ).length,
+    );
+    assert.ok(missingDetails({ ...row, strength: null }).includes("strength"));
+    assert.ok(!verified(row));
+  }
 });
 test("only an exact, sourced Indian brand variant links to a review record", () => {
   const row = india.brands.find((b) => b.brand === "Dolo 650");
