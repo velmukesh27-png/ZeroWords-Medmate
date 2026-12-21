@@ -1,26 +1,38 @@
-const cache = "medmate-live-2";
+const cache = "medmate-live-dev";
+const shell = null;
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {
       const c = await caches.open(cache);
-      const html = await fetch("/");
+      const html = shell
+        ? new Response(shell, {
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          })
+        : await fetch("/", { cache: "no-store" });
+      if (!html.ok) throw Error("Shell unavailable");
       const text = await html.clone().text();
       await c.put("/", html);
-      await c.addAll([
-        "/logo.svg",
-        ...["ta","en","hi","ml","kn","te"].flatMap(lang=>[0,2].map(i=>"/journey/"+lang+"-"+i+".mp3")),
-        "/hills.svg",
-        "/speech-worker.js",
-        "/voices/espeak-ng.js",
-        "/voices/espeak-ng.data",
-        ...["ta", "en", "hi", "ml", "kn", "te"].flatMap((lang) =>
-          Array.from(
-            { length: 7 },
-            (_, n) => "/practice/" + lang + "-" + n + ".mp3",
+      await c.addAll(
+        Array.from(text.matchAll(/"(\/assets\/[^"]+)"/g), (m) => m[1]),
+      );
+      await Promise.allSettled(
+        [
+          "/logo.svg",
+          ...["ta", "en", "hi", "ml", "kn", "te"].flatMap((lang) =>
+            [0, 2].map((i) => "/journey/" + lang + "-" + i + ".mp3"),
           ),
-        ),
-        ...Array.from(text.matchAll(/"(\/assets\/[^"]+)"/g), (m) => m[1]),
-      ]);
+          "/hills.svg",
+          "/speech-worker.js",
+          "/voices/espeak-ng.js",
+          "/voices/espeak-ng.data",
+          ...["ta", "en", "hi", "ml", "kn", "te"].flatMap((lang) =>
+            Array.from(
+              { length: 7 },
+              (_, n) => "/practice/" + lang + "-" + n + ".mp3",
+            ),
+          ),
+        ].map((path) => c.add(path)),
+      );
       await self.skipWaiting();
     })(),
   ),
@@ -29,7 +41,7 @@ self.addEventListener("activate", (e) =>
   e.waitUntil(
     (async () => {
       for (const key of await caches.keys())
-        if (key.startsWith("medmate-") && key !== cache)
+        if (key.startsWith("medmate-live-") && key !== cache)
           await caches.delete(key);
       await self.clients.claim();
     })(),
@@ -58,18 +70,21 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  if (
-    e.request.mode === "navigate" ||
-    url.pathname.startsWith("/assets/") ||
-    url.pathname.endsWith(".svg")
-  )
+  if (e.request.mode === "navigate") {
+    e.respondWith(
+      fetch(e.request.url, { cache: "no-store", credentials: "same-origin" })
+        .then((r) => {
+          if (!r.ok) throw Error("Navigation failed");
+          return r;
+        })
+        .catch(async () => (await caches.open(cache)).match("/")),
+    );
+    return;
+  }
+  if (url.pathname.startsWith("/assets/") || url.pathname.endsWith(".svg"))
     e.respondWith(
       fetch(e.request).catch(() =>
-        caches
-          .open(cache)
-          .then((c) =>
-            c.match(e.request.mode === "navigate" ? "/" : e.request),
-          ),
+        caches.open(cache).then((c) => c.match(e.request)),
       ),
     );
 });
