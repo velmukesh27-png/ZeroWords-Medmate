@@ -26,3 +26,63 @@ test("both product and image require review", () => {
   ])
     assert.equal(verified(row), false);
 });
+import { filterIndia, relatedPackage } from "../src/india.ts";
+const india = JSON.parse(readFileSync("public/india-brands.json", "utf8"));
+test("India snapshot keeps provenance and ingredient fields", () => {
+  assert.equal(india.licence, "CC BY 4.0");
+  assert.equal(
+    new Set(india.brands.map((b) => b.url)).size,
+    india.brands.length,
+  );
+  assert.ok(
+    india.brands.every(
+      (b) =>
+        b.ingredients.length &&
+        b.url.startsWith("https://medicinenutri.com/medicine/"),
+    ),
+  );
+  assert.ok(
+    filterIndia(india.brands, "paracetamol 650mg", "Tablet").some(
+      (b) => b.brand === "Dolo 650",
+    ),
+  );
+  assert.ok(
+    !filterIndia(india.brands, "paracetamol 65mg", "Tablet").some(
+      (b) => b.brand === "Dolo 650",
+    ),
+  );
+  assert.ok(
+    filterIndia(india.brands, "cipla", "Inhaler").some(
+      (b) => b.brand === "Asthalin Inhaler",
+    ),
+  );
+});
+test("photo cross-references reject different strengths, forms and dataset versions", () => {
+  const item = {
+    source: "https://commons.wikimedia.org/wiki/File:Cipla_inhaler.jpg",
+    brand_name: "Asthalin",
+    strength: "100 mcg/dose",
+    manufacturer: "Cipla",
+    generic_name: "Salbutamol",
+    dosage_form: "CFC-free inhaler",
+  };
+  const row = india.brands.find((b) => b.brand === "Asthalin Inhaler");
+  assert.equal(relatedPackage(row, [item], india.version), item);
+  assert.equal(relatedPackage(row, [item], "new"), undefined);
+  assert.equal(
+    relatedPackage(row, [{ ...item, strength: "200 mcg/dose" }], india.version),
+    undefined,
+  );
+  assert.equal(
+    relatedPackage({ ...row, form: "Tablet" }, [item], india.version),
+    undefined,
+  );
+  assert.equal(
+    relatedPackage(
+      india.brands.find((b) => b.brand === "Welset 500"),
+      [{ brand_name: "Welset-650" }],
+      india.version,
+    ),
+    undefined,
+  );
+});

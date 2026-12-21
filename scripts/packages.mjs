@@ -33,6 +33,58 @@ const list = [
     "JIP",
   ],
 ];
+list.push(
+  ...[
+    [
+      "0/08/Generic_Propecia.jpg",
+      "b1b918532ab2d2871b3a2ee88aad9d58e20019ad936cf19193bdc09b955061a4",
+      "Finasteride",
+      "Fincover",
+      "1 mg",
+      "Tablet",
+      "Kristoferb at English Wikipedia",
+      null,
+      "CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/",
+      "Micro Labs",
+    ],
+    [
+      "d/d1/Cipla_inhaler.jpg",
+      "67631e64c341596893a03ceb1626f4e09f07037fd877c7bc369047708e2b56b1",
+      "Salbutamol",
+      "Asthalin",
+      "100 mcg/dose",
+      "CFC-free inhaler",
+      "Kristoferb at English Wikipedia",
+      null,
+      "CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/",
+      "Cipla",
+    ],
+    [
+      "thumb/7/79/Tranylcypromine_India.jpg/960px-Tranylcypromine_India.jpg",
+      "6c3ae63a3293b7f9f27bf0c03487ae7c3e05633ec53e204d689908e5a7df2fb5",
+      "Tranylcypromine",
+      "Trancyp 10",
+      "10 mg",
+      "Tablet",
+      "Vack Xu",
+      null,
+      "CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/",
+      null,
+    ],
+    [
+      "thumb/e/ea/Ors_sachet.jpg/960px-Ors_sachet.jpg",
+      "2558a93fc4a751185e37b1a5c0dd8a9237bc601357832e0fdc248ca4378a5106",
+      "Oral rehydration salts IP",
+      "Electral",
+      "21.80 g per sachet",
+      "Powder sachet",
+      "Shubjt",
+      null,
+      "CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/",
+      "FDC Limited",
+    ],
+  ],
+);
 const e = process.env,
   target = process.argv[2];
 if (!target || e.VITE_SUPABASE_URL !== "https://" + target + ".supabase.co")
@@ -64,12 +116,18 @@ for (const [
   dosage_form,
   author,
   angle,
+  terms,
+  manufacturer,
 ] of list) {
-  const file = path.split("/").pop(),
+  const file = path.startsWith("thumb/")
+      ? path.split("/").at(-2)
+      : path.split("/").pop(),
     source_url = "https://commons.wikimedia.org/wiki/File:" + file;
-  const licence = angle
-    ? "CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/"
-    : "CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/";
+  const licence =
+    terms ??
+    (angle
+      ? "CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/"
+      : "CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/");
   const attribution =
     author +
     " · " +
@@ -92,7 +150,9 @@ for (const [
     let bytes = await fs.readFile(".workflows/" + file).catch(() => null);
     if (!bytes) {
       const res = await fetch(
-        "https://upload.wikimedia.org/wikipedia/commons/" + path,
+        (path.startsWith("thumb/")
+          ? "https://thumb.wikimedia.org/wikipedia/commons/"
+          : "https://upload.wikimedia.org/wikipedia/commons/") + path,
       );
       if (!res.ok) throw Error("Download " + res.status);
       bytes = Buffer.from(await res.arrayBuffer());
@@ -100,7 +160,7 @@ for (const [
     if (createHash("sha256").update(bytes).digest("hex") !== hash)
       throw Error("Source changed. Review required.");
     const photo = await sharp(bytes)
-      .rotate(angle)
+      .rotate(angle ?? undefined)
       .resize(1500, 1500, { fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 91 })
       .toBuffer();
@@ -133,6 +193,7 @@ for (const [
     brand_name,
     strength,
     dosage_form,
+    ...(manufacturer ? { manufacturer } : {}),
     reference_source: id("source"),
   });
   await insert("medicine_images", {

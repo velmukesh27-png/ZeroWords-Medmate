@@ -1,3 +1,4 @@
+import { IndianBrands } from "./IndianBrands";
 import { useEffect, useState, useMemo } from "react";
 import { BookOpen, Package, Search, ShieldCheck } from "lucide-react";
 import type { Props, Row } from "./api";
@@ -176,7 +177,7 @@ function Card({
   );
 }
 export function Library({ state, run }: Pick<Props, "state" | "run">) {
-  const [reference, switchMode] = useState(false),
+  const [mode, switchMode] = useState("packages"),
     [filter, change] = useState("all"),
     [query, search] = useState(""),
     [limit, more] = useState(12);
@@ -203,19 +204,26 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
       <div className="row">
         <button
           className="light"
-          aria-pressed={!reference}
-          onClick={() => switchMode(false)}
+          aria-pressed={mode === "packages"}
+          onClick={() => switchMode("packages")}
         >
           <Package />
           Packages ({items.length})
         </button>
         <button
           className="light"
-          aria-pressed={reference}
-          onClick={() => switchMode(true)}
+          aria-pressed={mode === "india"}
+          onClick={() => switchMode("india")}
+        >
+          Indian brands
+        </button>{" "}
+        <button
+          className="light"
+          aria-pressed={mode === "rx"}
+          onClick={() => switchMode("rx")}
         >
           <BookOpen />
-          Drug reference
+          US drug reference
         </button>
       </div>
       <label className="find">
@@ -225,9 +233,11 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           aria-label="Search medicine catalogue"
           value={query}
           placeholder={
-            reference
-              ? "Generic name, strength or RxCUI"
-              : "Name, strength, brand or barcode"
+            mode === "india"
+              ? "Try Dolo 650, paracetamol or Cipla"
+              : mode === "rx"
+                ? "Generic name, strength or RxCUI"
+                : "Name, strength, brand or barcode"
           }
           onChange={(e) => {
             search(e.target.value);
@@ -235,7 +245,17 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           }}
         />
       </label>
-      {reference ? (
+      {mode === "india" ? (
+        <IndianBrands
+          query={query}
+          items={items}
+          open={(name) => {
+            change("all");
+            search(name);
+            switchMode("packages");
+          }}
+        />
+      ) : mode === "rx" ? (
         <Reference query={query} />
       ) : (
         <>

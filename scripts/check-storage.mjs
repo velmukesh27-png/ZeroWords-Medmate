@@ -14,7 +14,15 @@ const { data, error } = await cloud
 assert.ifError(error);
 const paths = data.map((x) => x.image_storage_path);
 assert.equal(new Set(paths).size, paths.length);
-for (const name of ["Diabetmin", "Panadol", "Welset-650"])
+for (const name of [
+  "Diabetmin",
+  "Panadol",
+  "Welset-650",
+  "Fincover",
+  "Asthalin",
+  "Trancyp 10",
+  "Electral",
+])
   assert.ok(data.some((r) => r.medicines?.brand_name === name));
 for (let i = 0; i < paths.length; i += 100) {
   const files = await bucket.createSignedUrls(paths.slice(i, i + 100), 90);

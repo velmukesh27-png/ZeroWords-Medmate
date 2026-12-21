@@ -95,3 +95,29 @@
 .catalog .pack a {
   min-width: 0;
 }
+.catalog .india-card button img {
+  width: 62px;
+  height: 54px;
+  background: white;
+  cursor: pointer;
+}
+.catalog .india-card li {
+  padding: 7px 0;
+  border-top: 1px solid #dcddea;
+}
+.catalog .india-card li b {
+  color: #3d3883;
+}
+.catalog .india-card small {
+  color: #5540a0;
+  font-weight: 650;
+}
+.catalog .india-card a {
+  font-size: 14px;
+}
+.catalog .india-intro {
+  background: linear-gradient(105deg, #f1edff, white);
+}
+.catalog .india-intro p {
+  margin: 8px 0;
+}

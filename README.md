@@ -19,10 +19,22 @@ Administrators and pharmacists open Library. Packages are stored in medicines, m
 
 Drug reference uses a public snapshot of US RxNorm clinical drug names and RxCUIs. This is a dictionary, not Indian brand coverage. Reference queries run in the browser and never send prescription information to RxNav. Refresh deliberately with pnpm reference:refresh, run pnpm test and review the diff before deploying. Source https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllConceptsByTTY.html and terms https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html.
 
-For a new Supabase project with the schema installed, run node --env-file=.env.local scripts/packages.mjs PROJECT_REF from a trusted machine to load the three reviewed source files as unverified packages. Then run node --env-file=.env.local scripts/check-storage.mjs. Import checks original file hashes and uses stable IDs. It never grants verification or modifies an existing record. No service credentials are sent to image providers. Source credits, licence URLs and resizing details are stored with each photograph. Do not reimport on every build.
+For a new Supabase project with the schema installed, run node --env-file=.env.local scripts/packages.mjs PROJECT_REF from a trusted machine to load the seven reviewed source files as unverified packages. Then run node --env-file=.env.local scripts/check-storage.mjs. Import checks original file hashes and uses stable IDs. It never grants verification or modifies an existing record. No service credentials are sent to image providers. Source credits, licence URLs and resizing details are stored with each photograph. Do not reimport on every build.
 
 * Welset-650, Dineshkumar Nallaveerappan, https://commons.wikimedia.org/wiki/File:Paracetamol_650.jpg (CC BY-SA 4.0, resized)
 * Diabetmin, Abdsomod, https://commons.wikimedia.org/wiki/File:Diabetmin.jpg (CC0, rotated and resized)
 * Panadol, JIP, https://commons.wikimedia.org/wiki/File:Panadol_500_mg.jpg (CC BY-SA 4.0, resized)
 
 The two CC BY-SA image derivatives are available under https://creativecommons.org/licenses/by-sa/4.0/. CC0 dedication https://creativecommons.org/publicdomain/zero/1.0/. Manufacturer data for these imports has not been validated. Photographs are illustrative and may differ from current packaging.
+
+## Indian brands and additional pack images
+Library → Indian brands loads a public static snapshot from https://medicinenutri.com/data/ by Satya Babu (medicinenutri.com), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. The source is sorted, validated and reformatted. Refresh with node scripts/refresh-india.mjs and review diffs, unmatched fields and photo cross-references before deployment. Missing strengths or makers are displayed as warnings. Search runs locally. Reference rows never grant verification. Use the source and the actual pack for review. The snapshot is not a registry of market authorizations.
+
+Additional Wikimedia Commons photos imported as pending records by scripts/packages.mjs. All files resized or re-encoded, metadata removed. Versions under CC BY-SA retain their respective licenses.
+* Fincover, Kristoferb at English Wikipedia, https://commons.wikimedia.org/wiki/File:Generic_Propecia.jpg
+* Asthalin, Kristoferb at English Wikipedia, https://commons.wikimedia.org/wiki/File:Cipla_inhaler.jpg
+* Both use https://creativecommons.org/licenses/by-sa/3.0/
+* Trancyp 10, Vack Xu, https://commons.wikimedia.org/wiki/File:Tranylcypromine_India.jpg CC0 https://creativecommons.org/publicdomain/zero/1.0/
+* Electral, Shubjt, https://commons.wikimedia.org/wiki/File:Ors_sachet.jpg https://creativecommons.org/licenses/by-sa/4.0/
+
+Images are historical examples. Neither matching a name nor reviewing an online image guarantees the current local package. New reference snapshots disable existing links until the new rows are checked. Do not attach a different strength, variant or formulation to a photo.
