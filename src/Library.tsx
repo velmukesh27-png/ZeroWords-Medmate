@@ -145,7 +145,13 @@ function Card({
       </strong>
       <h2>{title}</h2>
       <div>{[m.generic_name, m.dosage_form].filter(Boolean).join(" · ")}</div>
-      {label && <small>Chennai dataset · {label}</small>}
+      {label && (
+        <small>
+          Chennai dataset · {label} ·{" "}
+          {chennai.find((g) => g.label === label)?.photos[0].object} · Check
+          against Photo 1
+        </small>
+      )}
       {missing.length > 0 && (
         <p>Review blocked. Missing {missing.join(", ")}.</p>
       )}
@@ -198,11 +204,15 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
   const results = items.filter(
     (m) =>
       (filter === "all" ||
-        (filter === "incomplete"
-          ? missingDetails(m).length > 0
-          : filter === "chennai"
-            ? sourceLabels.has(m.photo)
-            : verified(m) === (filter === "verified"))) &&
+        (filter === "reviewable"
+          ? sourceLabels.has(m.photo) &&
+            !verified(m) &&
+            !missingDetails(m).length
+          : filter === "incomplete"
+            ? missingDetails(m).length > 0
+            : filter === "chennai"
+              ? sourceLabels.has(m.photo)
+              : verified(m) === (filter === "verified"))) &&
       matches(
         [
           m.generic_name,
@@ -309,6 +319,9 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
               <option value="chennai">
                 Chennai packages (
                 {items.filter((m) => sourceLabels.has(m.photo)).length})
+              </option>
+              <option value="reviewable">
+                Chennai awaiting pharmacist review
               </option>
               <option value="incomplete">Incomplete references</option>
               <option value="verified">Verified</option>

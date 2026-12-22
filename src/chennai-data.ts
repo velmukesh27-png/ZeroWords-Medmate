@@ -39,7 +39,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Allegra 180", "Fexofenadine hydrochloride", "180 mg", "Tablet"],
+    product: [
+      "Allegra 180",
+      "Fexofenadine hydrochloride",
+      "180 mg",
+      "Tablet",
+      "Sanofi India Limited",
+    ],
   },
   {
     label: "Alprax 0-25",
@@ -57,7 +63,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Alprax 0.25", "Alprazolam", "0.25 mg", "Tablet"],
+    product: [
+      "Alprax 0.25",
+      "Alprazolam",
+      "0.25 mg",
+      "Tablet",
+      "Torrent Pharmaceuticals Ltd.",
+    ],
   },
   {
     label: "Amalong",
@@ -93,7 +105,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Atarax 10", "Hydroxyzine hydrochloride", "10 mg", "Tablet"],
+    product: [
+      "Atarax 10",
+      "Hydroxyzine hydrochloride",
+      "10 mg",
+      "Tablet",
+      "Dr. Reddy's Laboratories Ltd.",
+    ],
   },
   {
     label: "Becozinc",
@@ -134,7 +152,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Bifilac", "", "", "Capsule"],
+    product: ["Bifilac", "", "", "Capsule", "Tablets (India) Limited"],
   },
   {
     label: "Canitiz",
@@ -170,7 +188,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Cetzine", "Cetirizine hydrochloride", "10 mg", "Tablet"],
+    product: [
+      "Cetzine",
+      "Cetirizine hydrochloride",
+      "10 mg",
+      "Tablet",
+      "Exemed Pharmaceuticals",
+    ],
   },
   {
     label: "Ciplar 10",
@@ -242,7 +266,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Cyclopam", "", "", ""],
+    product: ["Cyclopam", "", "", "Tablet"],
   },
   {
     label: "D-Rise",
@@ -308,7 +332,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["D3 More 2K", "Vitamin D3", "2000 IU", "Chewable tablet"],
+    product: [
+      "D3 More 2K",
+      "Vitamin D3",
+      "2000 IU",
+      "Chewable tablet",
+      "Lifecare Formulations Pvt. Ltd.",
+    ],
   },
   {
     label: "Dolo-650",
@@ -455,7 +485,7 @@ export const chennai = [
     product: [
       "Gestorab D",
       "Rabeprazole sodium + Domperidone (SR)",
-      "",
+      "20 mg + 30 mg",
       "Capsule",
     ],
   },
@@ -480,6 +510,7 @@ export const chennai = [
       "Glimepiride + Metformin hydrochloride (prolonged release)",
       "0.5 mg + 500 mg",
       "Tablet",
+      "Eris Therapeutics Limited",
     ],
   },
   {
@@ -516,7 +547,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["M-Strong", "", "", "Capsule"],
+    product: [
+      "M-Strong",
+      "Methylcobalamin + Alpha lipoic acid + Benfotiamine + Chromium + Inositol",
+      "1500 mcg + 100 mg + 150 mg + 200 mcg + 150 mg",
+      "Capsule",
+      "Olive Healthcare",
+    ],
   },
   {
     label: "Meftal 250 DT",
@@ -598,7 +635,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Metrogyl 200", "Metronidazole", "200 mg", "Tablet"],
+    product: [
+      "Metrogyl 200",
+      "Metronidazole",
+      "200 mg",
+      "Tablet",
+      "J.B. Chemicals & Pharmaceuticals Ltd.",
+    ],
   },
   {
     label: "Montair",
@@ -616,7 +659,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Montair 5", "Montelukast", "5 mg", "Chewable tablet"],
+    product: [
+      "Montair 5",
+      "Montelukast",
+      "5 mg",
+      "Chewable tablet",
+      "Cipla Ltd.",
+    ],
   },
   {
     label: "Muvera",
@@ -661,7 +710,7 @@ export const chennai = [
   },
   {
     label: "P-650",
-    product: ["P-650", "Paracetamol", "650 mg", "Tablet"],
+    product: ["P-650", "Paracetamol", "650 mg", "Tablet", "Accent Pharma"],
     photos: [
       {
         object: "IMG004648",
@@ -697,7 +746,13 @@ export const chennai = [
   },
   {
     label: "Pan 20",
-    product: ["PAN 20", "Pantoprazole", "20 mg", "Gastro-resistant tablet"],
+    product: [
+      "PAN 20",
+      "Pantoprazole",
+      "20 mg",
+      "Gastro-resistant tablet",
+      "Alkem Health Science (Alkem Laboratories Limited)",
+    ],
     photos: [
       {
         object: "IMG003092",
@@ -723,7 +778,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["PAN-D", "", "", ""],
+    product: ["PAN-D", "", "", "Capsule"],
   },
   {
     label: "Paracip-650",
@@ -759,7 +814,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Redotil", "Racecadotril", "100 mg", "Capsule"],
+    product: [
+      "Redotil",
+      "Racecadotril",
+      "100 mg",
+      "Capsule",
+      "Dr. Reddy's Laboratories Ltd.",
+    ],
   },
   {
     label: "Shelcal 500",
@@ -831,7 +892,13 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Strepsils", "", "", "Lozenge"],
+    product: [
+      "Strepsils",
+      "2,4-Dichlorobenzyl alcohol + Amylmetacresol",
+      "1.2 mg + 0.6 mg",
+      "Lozenge",
+      "Reckitt Benckiser Healthcare India Pvt. Ltd.",
+    ],
   },
   {
     label: "Tayo60k",
@@ -945,7 +1012,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Vitamin E", "Vitamin E", "", ""],
+    product: ["Vitamin E", "Vitamin E", "400 IU", "Capsule"],
   },
   {
     label: "Vomikind",
@@ -987,7 +1054,7 @@ export const chennai = [
         rotation: 0,
       },
     ],
-    product: ["Zincovit", "", "", ""],
+    product: ["Zincovit", "", "", "Tablet"],
   },
   {
     label: "Zofer",
