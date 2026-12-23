@@ -12,3 +12,5 @@ __pycache__/
 *.sqlite
 *.jsonl
 public/voices/
+
+/public/scan/

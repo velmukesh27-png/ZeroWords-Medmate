@@ -149,3 +149,37 @@ test("only an exact, sourced Indian brand variant links to a review record", () 
     );
   assert.equal(verified(item), false);
 });
+
+import { assess, linesFromPage } from "../src/scan.ts";
+const pack = {
+  brand_name: "Dolo-650",
+  generic_name: "Paracetamol",
+  strength: "650 mg",
+  checked: true,
+  verification_status: true,
+};
+test("only an unambiguous verified package can enter the draft", () => {
+  const check = (text, items = [pack], confidence = 95) =>
+    assess({ text, confidence }, items).eligible;
+  assert.equal(check("Dolo 650mg"), pack);
+  for (const name of [
+    "Dolo 650",
+    "Dolo 650 500 mg",
+    "STOP Dolo 650mg",
+    "Paracetamol 650 mg",
+    "Dolo 650 mg + Other",
+    "Dolo 650 mcg",
+    "Dolo 650 mg 5 mg",
+    "XDOLO 650mg",
+  ])
+    assert.equal(check(name), undefined, name);
+  assert.equal(check("Dolo 650mg", [pack], 35), undefined);
+  assert.equal(check("Dolo 650mg", [pack, pack]), undefined);
+  for (const field of ["checked", "verification_status"])
+    assert.equal(check("Dolo 650mg", [{ ...pack, [field]: false }]), undefined);
+});
+test("recognition preserves unknown and duplicate lines", () => {
+  const rows = linesFromPage({ text: "Dolo 650 mg\n\n???\nDolo 650 mg" });
+  assert.equal(rows.length, 3);
+  assert.ok(assess(rows[1], [pack]).warnings.length);
+});

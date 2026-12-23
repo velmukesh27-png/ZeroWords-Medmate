@@ -1,0 +1,38 @@
+.scanReview {
+  background: #f5f3ff;
+  color: #201953;
+  padding: 1rem;
+  border-radius: 1rem;
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+}
+.scanReview h3,
+.scanLine strong {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.scanLine {
+  background: white;
+  color: #201953;
+  padding: 1rem;
+  border: 1px solid #ded7fc;
+  border-radius: 0.9rem;
+  margin: 0.8rem 0;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.scanLine strong {
+  color: #873a08;
+  background: #fff0da;
+  padding: 0.65rem;
+  border-radius: 0.5rem;
+}
+.scanLine svg {
+  flex-shrink: 0;
+}
+.scanLine input {
+  width: 100%;
+  min-width: 0;
+}

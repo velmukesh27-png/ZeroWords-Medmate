@@ -1,3 +1,4 @@
+import { ScanReview } from "./ScanReview";
 import { Library } from "./Library";
 import { verified } from "./catalogue";
 import { Preview, Handoff, Summary } from "./clinical";
@@ -272,6 +273,42 @@ function PrescriptionEditor({
   useEffect(() => {
     summarize();
   }, [keys]);
+  const presets = useRef(new Map<number, string>());
+  function apply(id: string) {
+    const rows = forms();
+    if (busy || !state.library.some((m: Row) => m.id === id && verified(m)))
+      return "Package unavailable.";
+    if (rows.some((f) => new FormData(f).get("medicine") === id))
+      return "Already in this draft.";
+    const first = rows[0];
+    if (
+      rows.length === 1 &&
+      first &&
+      Array.from(first.elements).every(
+        (el) =>
+          !(
+            el instanceof HTMLInputElement || el instanceof HTMLSelectElement
+          ) ||
+          (el instanceof HTMLInputElement && el.type === "checkbox"
+            ? !el.checked
+            : !el.value || el.name === "language"),
+      )
+    ) {
+      const select = first.querySelector<HTMLSelectElement>(
+        "select[name=medicine]",
+      )!;
+      select.value = id;
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    } else {
+      if (!multi || keys.length >= 15)
+        return "No free medicine slots. Review the existing entries.";
+      const key = next.current++;
+      presets.current.set(key, id);
+      setKeys([...keys, key]);
+    }
+    return "Added. Verify the original and complete the instructions below.";
+  }
   async function publish() {
     if (busy) return;
     const rows = forms();
@@ -337,6 +374,9 @@ function PrescriptionEditor({
           prescription, including any entries you remove.
         </p>
       )}
+      {q.status === "pending" && q.url && (
+        <ScanReview url={q.url} library={state.library} apply={apply} />
+      )}
       {keys.map((key, index) => (
         <form
           className="medicineEntry"
@@ -369,7 +409,12 @@ function PrescriptionEditor({
               before reviewing a prescription.
             </p>
           )}
-          <select aria-label="Verified medicine" name="medicine" required>
+          <select
+            defaultValue={presets.current.get(key) || ""}
+            aria-label="Verified medicine"
+            name="medicine"
+            required
+          >
             <option value="">Choose verified package</option>
             {state.library.filter(verified).map((g: Row) => (
               <option value={g.id} key={g.id}>
