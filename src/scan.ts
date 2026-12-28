@@ -1,6 +1,10 @@
 import { verified } from "./catalogue.ts";
 type Package = Record<string, any>;
-export type ScanLine = { text: string; confidence: number | null };
+export type ScanLine = {
+  text: string;
+  confidence: number | null;
+  handwritten?: boolean;
+};
 export function linesFromPage(page: {
   text: string;
   blocks?:
@@ -39,6 +43,10 @@ export function assess(line: ScanLine, items: Package[]) {
       ),
   );
   const warnings: string[] = [];
+  if (line.handwritten)
+    warnings.push(
+      "Handwritten suggestion · select the package manually after checking",
+    );
   if (line.confidence !== null && line.confidence < 85)
     warnings.push("Unclear print");
   if (!candidates.length) warnings.push("No exact catalogue name");
@@ -75,4 +83,39 @@ export function assess(line: ScanLine, items: Package[]) {
     warnings,
     eligible: warnings.length ? undefined : match,
   };
+}
+
+export function splitScan(rows: ScanLine[], library: Package[]) {
+  const medicines: ScanLine[] = [],
+    uncertain: ScanLine[] = [],
+    other: string[] = [];
+  for (const row of rows) {
+    const value = clean(row.text);
+    if (
+      /^(?:fictional (?:test|line|prescription|example|sample)(?: only)?|do not use for treatment|rx|prescription|test only|sample prescription|for demonstration only|not for patient use)$/.test(
+        value,
+      )
+    ) {
+      other.push(row.text);
+      continue;
+    }
+    const result = assess(row, library);
+    if (
+      /\b(stop|hold|avoid|discontinue|allergy|allergic|not|omit|cancel)\b/.test(
+        value,
+      )
+    ) {
+      uncertain.push(row);
+      continue;
+    }
+    if (result.candidates.length) medicines.push(row);
+    else if (
+      /\b(?:\d|mg|mcg|ml|iu|tabs?|tablets?|caps?|capsules?|syrup|drops?|inj|syp)\b|\d/.test(
+        value,
+      )
+    )
+      uncertain.push(row);
+    else other.push(row.text);
+  }
+  return { medicines, uncertain, other };
 }

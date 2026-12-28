@@ -183,3 +183,30 @@ test("recognition preserves unknown and duplicate lines", () => {
   assert.equal(rows.length, 3);
   assert.ok(assess(rows[1], [pack]).warnings.length);
 });
+import { splitScan } from "../src/scan.ts";
+test("separate headings, sample noise and warnings from medicine candidates", () => {
+  const rows = linesFromPage({
+    text: "FICTIONAL TEST ONLY\nDolo 650 mg\nMontair 5 mg\nAllegra 180 mg\nUnknown Test Item\nDO NOT USE FOR TREATMENT\nFICTIONAL LINE ONLY\nMystery 15 mg\nStop Dolo 650 mg",
+  });
+  const result = splitScan(
+    rows,
+    chennai.map(({ product: [brand_name, generic_name, strength] }) => ({
+      brand_name,
+      generic_name,
+      strength,
+    })),
+  );
+  assert.deepEqual(
+    result.medicines.map((l) => l.text),
+    ["Dolo 650 mg", "Montair 5 mg", "Allegra 180 mg"],
+  );
+  assert.equal(result.other.length, 4);
+  assert.equal(result.uncertain.length, 2);
+});
+test("handwriting can never select a package", () => {
+  assert.equal(
+    assess({ text: "Dolo 650 mg", confidence: null, handwritten: true }, [pack])
+      .eligible,
+    undefined,
+  );
+});

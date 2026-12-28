@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import type { Row } from "./api";
-import { assess, linesFromPage, type ScanLine } from "./scan";
+import { Handwriting } from "./Handwriting";
+import { splitScan, assess, linesFromPage, type ScanLine } from "./scan";
 import type { Worker } from "tesseract.js";
 import { ScanText, TriangleAlert } from "lucide-react";
 import "./scan.css";
@@ -16,6 +17,9 @@ export function ScanReview({
   const [lines, set] = useState<ScanLine[]>([]),
     [status, say] = useState(""),
     [busy, wait] = useState(false);
+  const [scanned, mark] = useState(false);
+  const [extra, extras] = useState<string[]>([]),
+    [unclear, hold] = useState<ScanLine[]>([]);
   const generation = useRef(0),
     worker = useRef<Worker | null>(null);
   function cancel() {
@@ -69,10 +73,15 @@ export function ScanReview({
       );
       if (token !== generation.current) return;
       const rows = linesFromPage(data);
-      set(rows);
+      const { medicines, uncertain, other } = splitScan(rows, library);
+      mark(rows.length > 0);
+      set((prev) => [...prev, ...medicines]);
+      extras(other);
+      hold((prev) => [...prev, ...uncertain]);
       say(
         rows.length
-          ? rows.length + " lines found. Compare every line with the original."
+          ? medicines.length +
+              " medicine candidates. Compare with the original for omissions."
           : "No readable lines. Enter them manually.",
       );
     } catch {
@@ -94,10 +103,10 @@ export function ScanReview({
         <ScanText aria-hidden /> Prescription scan
       </h3>
       <p>
-        Printed English only · Runs on this device. Read handwriting manually.
-        Scans can miss lines and misread numbers.
+        On-device recognition · Check the original before use. Scans can miss
+        lines and misread numbers.
       </p>
-      {!lines.length && !busy && (
+      {!scanned && !busy && (
         <button type="button" onClick={scan}>
           Scan printed prescription
         </button>
@@ -115,9 +124,38 @@ export function ScanReview({
         </button>
       )}
       <p role="status">{status}</p>
+      <Handwriting
+        url={url}
+        add={(text) => {
+          const row = { text, confidence: null, handwritten: true };
+          if (splitScan([row], library).medicines.length) {
+            set((prev) => [...prev, row]);
+          } else hold((prev) => [...prev, row]);
+        }}
+      />
+      {!!unclear.length && (
+        <div className="scanLine">
+          <strong>
+            <TriangleAlert /> Check separately · {unclear.length}
+          </strong>
+          {unclear.map((line, i) => (
+            <div key={i}>{line.text}</div>
+          ))}
+        </div>
+      )}
+      {!!extra.length && (
+        <details>
+          <summary>
+            Other scanned text ({extra.length}) · Check for missed medicines
+          </summary>
+          {extra.map((s, i) => (
+            <p key={i}>{s}</p>
+          ))}
+        </details>
+      )}
       {!!lines.length && (
         <small>
-          Temporary checklist · Remove headings and unrelated text. Only a
+          Temporary medicine checklist · Compare with the original. Only a
           pharmacist can choose a verified package. No dose or schedule is
           copied.
         </small>
@@ -127,13 +165,15 @@ export function ScanReview({
         return (
           <div className="scanLine" key={i}>
             <label>
-              Line {i + 1}
+              Candidate {i + 1}
               <input
                 value={line.text}
                 onChange={(e) =>
                   set(
                     lines.map((l, j) =>
-                      i === j ? { text: e.target.value, confidence: null } : l,
+                      i === j
+                        ? { ...l, text: e.target.value, confidence: null }
+                        : l,
                     ),
                   )
                 }
