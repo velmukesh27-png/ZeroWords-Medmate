@@ -1,3 +1,4 @@
+import { LayoutReview } from "./LayoutReview";
 import { useState, useRef, useEffect } from "react";
 import type { Row } from "./api";
 import { Handwriting } from "./Handwriting";
@@ -124,6 +125,10 @@ export function ScanReview({
         </button>
       )}
       <p role="status">{status}</p>
+      <details>
+        <summary>Experimental layout detection</summary>
+        <LayoutReview key={url} url={url} />
+      </details>
       <Handwriting
         url={url}
         add={(text) => {

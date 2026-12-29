@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
+const sources: Record<number, string> = {
+  173753: "PAN.pdf",
+  173578: "PAN.pdf",
+  173579: "PAN%20D.pdf",
+};
 type Result = {
   items: [string, string, string, string, number][];
   forms: string[];
@@ -147,6 +152,17 @@ export function IndiaSearch({ query }: { query: string }) {
                   {maker} · {type}
                 </span>
                 <p>{ingredients}</p>
+                {sources[id] && (
+                  <a
+                    href={
+                      "https://www.alkemlabs.com/pdf/adverse/" + sources[id]
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Alkem product information · composition cross-checked online
+                  </a>
+                )}
                 <small>Source record {id} · Reference only</small>
               </section>
             ))}

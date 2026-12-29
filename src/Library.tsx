@@ -1,3 +1,4 @@
+import { LayoutReview } from "./LayoutReview";
 import { IndiaSearch } from "./IndiaSearch";
 import { PillReference } from "./PillReference";
 import { RxHand } from "./RxHand";
@@ -296,35 +297,47 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
         >
           Tablet photos
         </button>
+        <button
+          type="button"
+          className="light"
+          aria-pressed={mode === "layout"}
+          onClick={() => switchMode("layout")}
+        >
+          Scan lab
+        </button>
       </div>
-      <label className="find">
-        <Search />
-        <input
-          type="search"
-          aria-label="Search medicine catalogue"
-          value={query}
-          placeholder={
-            mode === "products"
-              ? "Brand, ingredient or manufacturer"
-              : mode === "nlm"
-                ? "Search name, strength, NDC or RxCUI"
-                : mode === "hand"
-                  ? "Search a handwritten word"
-                  : mode === "chennai"
-                    ? "Search a photo label, e.g. Dolo 650"
-                    : mode === "india"
-                      ? "Try Dolo 650, paracetamol or Cipla"
-                      : mode === "rx"
-                        ? "Generic name, strength or RxCUI"
-                        : "Name, strength, brand or barcode"
-          }
-          onChange={(e) => {
-            search(e.target.value);
-            more(12);
-          }}
-        />
-      </label>
-      {mode === "products" ? (
+      {mode !== "layout" && (
+        <label className="find">
+          <Search />
+          <input
+            type="search"
+            aria-label="Search medicine catalogue"
+            value={query}
+            placeholder={
+              mode === "products"
+                ? "Brand, ingredient or manufacturer"
+                : mode === "nlm"
+                  ? "Search name, strength, NDC or RxCUI"
+                  : mode === "hand"
+                    ? "Search a handwritten word"
+                    : mode === "chennai"
+                      ? "Search a photo label, e.g. Dolo 650"
+                      : mode === "india"
+                        ? "Try Dolo 650, paracetamol or Cipla"
+                        : mode === "rx"
+                          ? "Generic name, strength or RxCUI"
+                          : "Name, strength, brand or barcode"
+            }
+            onChange={(e) => {
+              search(e.target.value);
+              more(12);
+            }}
+          />
+        </label>
+      )}
+      {mode === "layout" ? (
+        <LayoutReview />
+      ) : mode === "products" ? (
         <IndiaSearch query={query} />
       ) : mode === "nlm" ? (
         <PillReference query={query} />

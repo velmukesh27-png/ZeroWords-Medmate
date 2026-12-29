@@ -26,6 +26,7 @@ const side = z
   .max(1900000)
   .regex(/^data:image\/(jpeg|png|webp);base64,/);
 const schemas = {
+  scanNames: empty.strict(),
   tablet: key
     .extend({
       front: side,
@@ -160,7 +161,7 @@ app.post("/api/:action", async (req, res) => {
     if (error) throw Error("Denied");
     return data;
   }
-  if (a === "india") {
+  if (a === "india" || a === "scanNames") {
     const { data } = await cloud
       .from("user_roles")
       .select("role")
@@ -169,13 +170,13 @@ app.post("/api/:action", async (req, res) => {
     if (!["administrator", "pharmacist"].includes(data?.role))
       return res.sendStatus(403);
     try {
+      if (a === "scanNames")
+        return res.json({ names: (await catalogue(cloud)).names });
       return res.json((await catalogue(cloud))(d.query, d.form, d.offset));
     } catch {
-      return res
-        .status(503)
-        .json({
-          error: "Indian catalogue unavailable. Retry or use Packages.",
-        });
+      return res.status(503).json({
+        error: "Indian catalogue unavailable. Retry or use Packages.",
+      });
     }
   }
   if (a === "verify") {

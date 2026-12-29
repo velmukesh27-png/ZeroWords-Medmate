@@ -1,3 +1,4 @@
+import { referenceNames } from "./medicine-lines.js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -20,7 +21,7 @@ export function buildIndex(bytes: Buffer) {
     ([name, maker, form, ingredients]) =>
       " " + normalize([name, maker, form, ingredients].join(" ")) + " ",
   );
-  return (query: string, form: string, offset: number) => {
+  const search = (query: string, form: string, offset: number) => {
     const q = normalize(query);
     const terms = q
       .split(" ")
@@ -45,6 +46,7 @@ export function buildIndex(bytes: Buffer) {
       total: rows.length,
     };
   };
+  return Object.assign(search, { names: referenceNames(rows) });
 }
 let cache: Promise<ReturnType<typeof buildIndex>> | undefined;
 export async function catalogue(db: SupabaseClient) {

@@ -210,3 +210,39 @@ test("handwriting can never select a package", () => {
     undefined,
   );
 });
+import { detect, buildNames } from "../src/medicine-lines.ts";
+test("layout separates headings, preserves repeated rows, merges duplicate passes", () => {
+  const names = new Set(
+    buildNames(["Dolo 650 Tablet", "Montair Tablet", "Health Centre"]),
+  );
+  const row = (text, y0, pass = "6") => ({
+    text,
+    pass,
+    confidence: 85,
+    bbox: { x0: 10, x1: 200, y0, y1: y0 + 12 },
+  });
+  const rows = [
+    row("Dolo 650 mg", 45),
+    row("Dolo 650 mg", 20),
+    row("Dolo 650 mg", 21, "11"),
+    row("Health Centre", 2),
+    row("Unknown test item", 80),
+    row("Do not use for treatment", 100),
+    row("Fictional test only", 120),
+    row("Montair", 140),
+  ];
+  const found = detect(rows, names);
+  assert.deepEqual(
+    found.filter((x) => x.candidate).map((x) => x.bbox.y0),
+    [20, 45, 140],
+  );
+  assert.equal(found.length, 7);
+  assert.equal(
+    detect(
+      [row("STOP Dolo 650 mg", 30), row("Dolo 650 mg", 30, "11")],
+      names,
+    ).some((r) => r.candidate),
+    false,
+  );
+  assert.deepEqual(detect([], names), []);
+});
