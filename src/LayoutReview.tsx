@@ -87,7 +87,7 @@ export function LayoutReview({ url }: { url?: string }) {
         throw Error();
       const bitmap = await createImageBitmap(input);
       const canvas = document.createElement("canvas");
-      const scale = Math.min(1, 2200 / Math.max(bitmap.width, bitmap.height));
+      const scale = Math.min(1, 3000 / Math.max(bitmap.width, bitmap.height));
       canvas.width = Math.round(scale * bitmap.width);
       canvas.height = Math.round(scale * bitmap.height);
       const ctx = canvas.getContext("2d")!;
