@@ -238,7 +238,7 @@ function App() {
       );
     } catch (e) {
       say(String(e));
-      if (a === "upload" || a === "add") throw e;
+      if (a === "upload" || a === "add" || a === "tablet" || a === "tabletReview") throw e;
     }
   }
   useEffect(() => {

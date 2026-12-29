@@ -50,14 +50,14 @@ export type Props = {
   run: (a: string, d?: object) => Promise<void>;
   page: string;
 };
-export async function read(file: File): Promise<string> {
+export async function read(file: File, maxLength = 4000000): Promise<string> {
   if (
     !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
     !file.size ||
     file.size > 5 * 1024 * 1024
   )
     throw Error("Choose a PNG, JPEG or WebP up to 5 MB.");
-  if (file.size <= 3000000)
+  if (file.size <= maxLength * 0.74)
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));
@@ -67,7 +67,10 @@ export async function read(file: File): Promise<string> {
   const img = await createImageBitmap(file);
   try {
     const canvas = document.createElement("canvas"),
-      scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+      scale = Math.min(
+        1,
+        (maxLength < 4000000 ? 1200 : 2000) / Math.max(img.width, img.height),
+      );
     canvas.width = Math.round(img.width * scale);
     canvas.height = Math.round(img.height * scale);
     const ctx = canvas.getContext("2d")!;
@@ -76,7 +79,7 @@ export async function read(file: File): Promise<string> {
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     for (const quality of [0.92, 0.84, 0.74]) {
       const url = canvas.toDataURL("image/jpeg", quality);
-      if (url.length <= 4000000) return url;
+      if (url.length <= maxLength) return url;
     }
     throw Error("Please crop the image and try again.");
   } finally {

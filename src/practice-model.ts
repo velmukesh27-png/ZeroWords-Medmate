@@ -31,10 +31,11 @@ export function questions(plan: Row, plans: Row[], demo: boolean) {
     !plan.url
   )
     add(0, plan.generic_name, examples);
-  else if (plan.url && plan.image_storage_path) {
+  else if (!plan.backUrl && plan.url && plan.image_storage_path) {
     const seen = new Set([plan.image_storage_path]);
     const other = plans.filter((p) => {
       if (
+        p.backUrl ||
         !p.url ||
         !p.image_storage_path ||
         seen.has(p.image_storage_path) ||

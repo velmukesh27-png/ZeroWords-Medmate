@@ -1,3 +1,4 @@
+import { changeTablet, signMedia } from "../src/tablet-server.js";
 import { z } from "zod";
 const str = z.string().trim().min(1).max(400),
   id = z.uuid(),
@@ -19,10 +20,26 @@ const reviewedMedicine = z
     confirmed: z.literal(true),
   })
   .strict();
+const side = z
+  .string()
+  .max(1900000)
+  .regex(/^data:image\/(jpeg|png|webp);base64,/);
 const schemas = {
+  tablet: key
+    .extend({
+      front: side,
+      back: side,
+      credit: str,
+      confirmed: z.literal(true),
+    })
+    .strict(),
+  tabletReview: key
+    .extend({ version: id, reject: z.boolean(), confirmed: z.literal(true) })
+    .strict(),
   alerts: key.extend(toggle.shape),
   dismiss: key,
   workflows: empty,
+  rxhand: empty.strict(),
   chennai: empty.strict(),
   state: empty,
   consent: toggle,
@@ -168,11 +185,36 @@ app.post("/api/:action", async (req, res) => {
         .status(400)
         .json({ error: "This package is unavailable for verification." });
   }
+  if (a === "tablet" || a === "tabletReview") {
+    await changeTablet(cloud, await call("state", {}), u, d);
+    return res.json({ ok: true });
+  }
+  if (a === "rxhand") {
+    const actor = await call("state", {});
+    if (!["administrator", "pharmacist"].includes(actor.role))
+      return res.sendStatus(403);
+    const store = cloud.storage.from("rxhandbd");
+    const index = await store.download("v3/index.json");
+    if (!index.data)
+      return res
+        .status(503)
+        .json({ error: "Handwriting reference unavailable." });
+    const rows = JSON.parse(await index.data.text());
+    const files = Array.from(
+      { length: Math.ceil(rows.length / 64) },
+      (_, i) => "v3/" + i + ".webp",
+    );
+    const links = await store.createSignedUrls(files, 1800);
+    const map = new Map(links.data?.map((x) => [x.path, x.signedUrl]));
+    if (files.some((x) => !map.get(x)))
+      return res.status(503).json({ error: "Cannot open handwriting images." });
+    return res.json({ rows, urls: files.map((x) => map.get(x)) });
+  }
   if (a === "chennai") {
     const actor = await call("state", {});
     if (!["administrator", "pharmacist"].includes(actor.role))
       return res.sendStatus(403);
-    const store = cloud.storage.from("medical");
+    const store = cloud.storage.from("medicine-packages");
     const { data, error } = await store.list("pharmassist-v1", { limit: 200 });
     if (error || !data?.length)
       return res
@@ -228,7 +270,7 @@ app.post("/api/:action", async (req, res) => {
     if (a === "upload") d.status = "manual";
     d.path = randomUUID() + ".jpg";
     const { error } = await cloud.storage
-      .from("medical")
+      .from(a === "add" ? "medicine-packages" : "medical")
       .upload(d.path, bytes, { contentType: "image/jpeg" });
     if (error)
       return res
@@ -244,25 +286,7 @@ app.post("/api/:action", async (req, res) => {
       result.library = result.library.filter(
         (row: any) => row.manufacturer !== "MedMate QA",
       );
-    const rows = [
-      ...(result.queue || []),
-      ...(result.plans || []),
-      ...(result.library || []),
-    ];
-    const getPath = (row: any) =>
-      row.path || row.image_storage_path || row.photo;
-    const paths = [...new Set<string>(rows.map(getPath).filter(Boolean))];
-    const urls = new Map<string, string>();
-    for (let i = 0; i < paths.length; i += 100) {
-      const batch = paths.slice(i, i + 100);
-      const { data } = await cloud.storage
-        .from("medical")
-        .createSignedUrls(batch, 600);
-      for (const file of data || [])
-        if (file.path && file.signedUrl && !file.error)
-          urls.set(file.path, file.signedUrl);
-    }
-    for (const row of rows) row.url = urls.get(getPath(row));
+    await signMedia(cloud, result);
   }
   res.json(result);
 });

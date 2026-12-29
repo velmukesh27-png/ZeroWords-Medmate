@@ -134,7 +134,12 @@ export function PrescriptionMedia({
           <div className="pictureSteps">
             <div>
               {plan.url ? (
-                <img src={plan.url} alt={plan.brand_name} />
+                <>
+                  <img src={plan.url} alt={plan.brand_name + " front"} />
+                  {plan.backUrl && (
+                    <img src={plan.backUrl} alt={plan.brand_name + " back"} />
+                  )}
+                </>
               ) : config.demo ? (
                 <Bottle name={plan.generic_name} />
               ) : (
@@ -142,10 +147,10 @@ export function PrescriptionMedia({
               )}
               <span>
                 {plan.url
-                  ? "Package"
+                  ? "Tablet · both sides"
                   : config.demo
                     ? "Training"
-                    : "Photo unavailable"}
+                    : "No verified tablet photo"}
               </span>
             </div>
             <div>

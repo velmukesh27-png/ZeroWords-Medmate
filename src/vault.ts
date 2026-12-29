@@ -24,7 +24,7 @@ export async function vault(password: string, state?: Row) {
       language: state.language,
       plans: state.plans
         .filter((p: Row) => p.approval_status === "approved")
-        .map(({ url, image_storage_path, ...p }: Row) => p),
+        .map(({ url, backUrl, image_storage_path, ...p }: Row) => p),
       until: Date.now() + 86400000,
     });
     const bytes = await crypto.subtle.encrypt(

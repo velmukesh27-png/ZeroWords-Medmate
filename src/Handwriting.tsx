@@ -1,3 +1,4 @@
+import { RxHand } from "./RxHand";
 import { useState, useRef } from "react";
 export function Handwriting({
   url,
@@ -6,6 +7,7 @@ export function Handwriting({
   url: string;
   add: (text: string) => void;
 }) {
+  const [compare, show] = useState(false);
   const [open, toggle] = useState(false),
     [top, T] = useState(20),
     [bottom, B] = useState(40),
@@ -94,6 +96,10 @@ export function Handwriting({
                 Type the selected line
                 <input value={text} onChange={(e) => edit(e.target.value)} />
               </label>
+              <button type="button" onClick={() => show(!compare)}>
+                {compare ? "Hide examples" : "Compare handwriting"}
+              </button>
+              {compare && <RxHand query={text} compact />}
               <button
                 type="button"
                 disabled={!text.trim()}

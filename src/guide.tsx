@@ -320,7 +320,20 @@ export function Guide({ state, page, run }: Props) {
               <div className="info">
                 <div className="row">
                   {p.url ? (
-                    <img width="86" src={p.url} alt={p.brand_name} />
+                    <>
+                      <img
+                        width="86"
+                        src={p.url}
+                        alt={p.brand_name + " front"}
+                      />
+                      {p.backUrl && (
+                        <img
+                          width="86"
+                          src={p.backUrl}
+                          alt={p.brand_name + " back"}
+                        />
+                      )}
+                    </>
                   ) : config.demo ? (
                     <Bottle name={p.generic_name} />
                   ) : (

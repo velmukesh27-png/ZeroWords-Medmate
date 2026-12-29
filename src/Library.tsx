@@ -1,3 +1,5 @@
+import { RxHand } from "./RxHand";
+import { TabletPhotos } from "./TabletPhotos";
 import { chennai } from "./chennai-data";
 import { Chennai } from "./Chennai";
 import { IndianBrands } from "./IndianBrands";
@@ -166,6 +168,9 @@ function Card({
         <p>{m.credit}</p>
         <small>{m.licence}</small>
       </details>
+      {approved && !test && (
+        <TabletPhotos m={m} run={run} pharmacist={canReview} ready={!!ready} />
+      )}
       {canReview && !missing.length && !approved && !test && (
         <form
           key={m.photo}
@@ -259,6 +264,16 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           <BookOpen />
           US drug reference
         </button>
+        <button
+          className="light"
+          aria-pressed={mode === "hand"}
+          onClick={() => {
+            search("");
+            switchMode("hand");
+          }}
+        >
+          Handwriting
+        </button>
       </div>
       <label className="find">
         <Search />
@@ -267,13 +282,15 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           aria-label="Search medicine catalogue"
           value={query}
           placeholder={
-            mode === "chennai"
-              ? "Search a photo label, e.g. Dolo 650"
-              : mode === "india"
-                ? "Try Dolo 650, paracetamol or Cipla"
-                : mode === "rx"
-                  ? "Generic name, strength or RxCUI"
-                  : "Name, strength, brand or barcode"
+            mode === "hand"
+              ? "Search a handwritten word"
+              : mode === "chennai"
+                ? "Search a photo label, e.g. Dolo 650"
+                : mode === "india"
+                  ? "Try Dolo 650, paracetamol or Cipla"
+                  : mode === "rx"
+                    ? "Generic name, strength or RxCUI"
+                    : "Name, strength, brand or barcode"
           }
           onChange={(e) => {
             search(e.target.value);
@@ -281,7 +298,9 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           }}
         />
       </label>
-      {mode === "chennai" ? (
+      {mode === "hand" ? (
+        <RxHand query={query} />
+      ) : mode === "chennai" ? (
         <Chennai
           query={query}
           items={items}
