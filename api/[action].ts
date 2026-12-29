@@ -39,6 +39,7 @@ const schemas = {
   alerts: key.extend(toggle.shape),
   dismiss: key,
   workflows: empty,
+  nlm: empty.strict(),
   rxhand: empty.strict(),
   chennai: empty.strict(),
   state: empty,
@@ -189,25 +190,26 @@ app.post("/api/:action", async (req, res) => {
     await changeTablet(cloud, await call("state", {}), u, d);
     return res.json({ ok: true });
   }
-  if (a === "rxhand") {
+  if (a === "rxhand" || a === "nlm") {
+    const prefix = a === "nlm" ? "archive1/" : "v3/";
     const actor = await call("state", {});
     if (!["administrator", "pharmacist"].includes(actor.role))
       return res.sendStatus(403);
-    const store = cloud.storage.from("rxhandbd");
-    const index = await store.download("v3/index.json");
+    const store = cloud.storage.from(
+      a === "nlm" ? "nlm-reference" : "rxhandbd",
+    );
+    const index = await store.download(prefix + "index.json");
     if (!index.data)
-      return res
-        .status(503)
-        .json({ error: "Handwriting reference unavailable." });
+      return res.status(503).json({ error: "Reference unavailable." });
     const rows = JSON.parse(await index.data.text());
     const files = Array.from(
       { length: Math.ceil(rows.length / 64) },
-      (_, i) => "v3/" + i + ".webp",
+      (_, i) => prefix + i + ".webp",
     );
     const links = await store.createSignedUrls(files, 1800);
     const map = new Map(links.data?.map((x) => [x.path, x.signedUrl]));
     if (files.some((x) => !map.get(x)))
-      return res.status(503).json({ error: "Cannot open handwriting images." });
+      return res.status(503).json({ error: "Cannot open reference images." });
     return res.json({ rows, urls: files.map((x) => map.get(x)) });
   }
   if (a === "chennai") {

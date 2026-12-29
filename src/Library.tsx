@@ -1,3 +1,4 @@
+import { PillReference } from "./PillReference";
 import { RxHand } from "./RxHand";
 import { TabletPhotos } from "./TabletPhotos";
 import { chennai } from "./chennai-data";
@@ -274,6 +275,16 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
         >
           Handwriting
         </button>
+        <button
+          className="light"
+          aria-pressed={mode === "nlm"}
+          onClick={() => {
+            search("");
+            switchMode("nlm");
+          }}
+        >
+          Tablet photos
+        </button>
       </div>
       <label className="find">
         <Search />
@@ -282,15 +293,17 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           aria-label="Search medicine catalogue"
           value={query}
           placeholder={
-            mode === "hand"
-              ? "Search a handwritten word"
-              : mode === "chennai"
-                ? "Search a photo label, e.g. Dolo 650"
-                : mode === "india"
-                  ? "Try Dolo 650, paracetamol or Cipla"
-                  : mode === "rx"
-                    ? "Generic name, strength or RxCUI"
-                    : "Name, strength, brand or barcode"
+            mode === "nlm"
+              ? "Search name, strength, NDC or RxCUI"
+              : mode === "hand"
+                ? "Search a handwritten word"
+                : mode === "chennai"
+                  ? "Search a photo label, e.g. Dolo 650"
+                  : mode === "india"
+                    ? "Try Dolo 650, paracetamol or Cipla"
+                    : mode === "rx"
+                      ? "Generic name, strength or RxCUI"
+                      : "Name, strength, brand or barcode"
           }
           onChange={(e) => {
             search(e.target.value);
@@ -298,7 +311,9 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           }}
         />
       </label>
-      {mode === "hand" ? (
+      {mode === "nlm" ? (
+        <PillReference query={query} />
+      ) : mode === "hand" ? (
         <RxHand query={query} />
       ) : mode === "chennai" ? (
         <Chennai
