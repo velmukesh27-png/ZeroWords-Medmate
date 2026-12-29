@@ -1,3 +1,4 @@
+import { IndiaSearch } from "./IndiaSearch";
 import { PillReference } from "./PillReference";
 import { RxHand } from "./RxHand";
 import { TabletPhotos } from "./TabletPhotos";
@@ -252,6 +253,16 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
         </button>
         <button
           className="light"
+          aria-pressed={mode === "products"}
+          onClick={() => {
+            search("");
+            switchMode("products");
+          }}
+        >
+          Indian catalogue
+        </button>
+        <button
+          className="light"
           aria-pressed={mode === "india"}
           onClick={() => switchMode("india")}
         >
@@ -293,17 +304,19 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           aria-label="Search medicine catalogue"
           value={query}
           placeholder={
-            mode === "nlm"
-              ? "Search name, strength, NDC or RxCUI"
-              : mode === "hand"
-                ? "Search a handwritten word"
-                : mode === "chennai"
-                  ? "Search a photo label, e.g. Dolo 650"
-                  : mode === "india"
-                    ? "Try Dolo 650, paracetamol or Cipla"
-                    : mode === "rx"
-                      ? "Generic name, strength or RxCUI"
-                      : "Name, strength, brand or barcode"
+            mode === "products"
+              ? "Brand, ingredient or manufacturer"
+              : mode === "nlm"
+                ? "Search name, strength, NDC or RxCUI"
+                : mode === "hand"
+                  ? "Search a handwritten word"
+                  : mode === "chennai"
+                    ? "Search a photo label, e.g. Dolo 650"
+                    : mode === "india"
+                      ? "Try Dolo 650, paracetamol or Cipla"
+                      : mode === "rx"
+                        ? "Generic name, strength or RxCUI"
+                        : "Name, strength, brand or barcode"
           }
           onChange={(e) => {
             search(e.target.value);
@@ -311,7 +324,9 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           }}
         />
       </label>
-      {mode === "nlm" ? (
+      {mode === "products" ? (
+        <IndiaSearch query={query} />
+      ) : mode === "nlm" ? (
         <PillReference query={query} />
       ) : mode === "hand" ? (
         <RxHand query={query} />

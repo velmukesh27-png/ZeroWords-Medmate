@@ -1,3 +1,4 @@
+import { catalogue } from "../src/india-server.js";
 import { changeTablet, signMedia } from "../src/tablet-server.js";
 import { z } from "zod";
 const str = z.string().trim().min(1).max(400),
@@ -39,6 +40,13 @@ const schemas = {
   alerts: key.extend(toggle.shape),
   dismiss: key,
   workflows: empty,
+  india: z
+    .object({
+      query: z.string().trim().min(2).max(100),
+      form: z.string().max(25),
+      offset: z.number().int().min(0).max(220000),
+    })
+    .strict(),
   nlm: empty.strict(),
   rxhand: empty.strict(),
   chennai: empty.strict(),
@@ -151,6 +159,24 @@ app.post("/api/:action", async (req, res) => {
     });
     if (error) throw Error("Denied");
     return data;
+  }
+  if (a === "india") {
+    const { data } = await cloud
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", u)
+      .maybeSingle();
+    if (!["administrator", "pharmacist"].includes(data?.role))
+      return res.sendStatus(403);
+    try {
+      return res.json((await catalogue(cloud))(d.query, d.form, d.offset));
+    } catch {
+      return res
+        .status(503)
+        .json({
+          error: "Indian catalogue unavailable. Retry or use Packages.",
+        });
+    }
   }
   if (a === "verify") {
     const { data: actor } = await cloud
