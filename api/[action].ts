@@ -45,6 +45,15 @@ const schemas = {
     .object({
       query: z.string().trim().min(2).max(100),
       form: z.string().max(25),
+      details: z
+        .object({
+          name: z.string().max(100),
+          maker: z.string().max(120),
+          form: z.string().max(70),
+          strength: z.string().max(30),
+        })
+        .strict()
+        .optional(),
       offset: z.number().int().min(0).max(220000),
     })
     .strict(),
@@ -172,7 +181,9 @@ app.post("/api/:action", async (req, res) => {
     try {
       if (a === "scanNames")
         return res.json({ names: (await catalogue(cloud)).names });
-      return res.json((await catalogue(cloud))(d.query, d.form, d.offset));
+      return res.json(
+        (await catalogue(cloud))(d.query, d.form, d.offset, d.details),
+      );
     } catch {
       return res.status(503).json({
         error: "Indian catalogue unavailable. Retry or use Packages.",

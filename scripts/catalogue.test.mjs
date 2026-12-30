@@ -301,3 +301,83 @@ test("Separate equipment from medicine packaging and preserve printed units", ()
   ])
     assert.equal(fields(s).strength, "");
 });
+
+import { photoMatch, exactReference } from "../src/bill-match.ts";
+test("A bill photo requires a unique verified identity and complete manufacturer", () => {
+  const m = {
+    brand_name: "Dolo-650",
+    strength: "650 mg",
+    dosage_form: "Tablet",
+    manufacturer: "Micro Labs",
+    generic_name: "Paracetamol",
+    checked: true,
+    verification_status: true,
+  };
+  const d = {
+    name: "Dolo",
+    strength: "650mg",
+    form: "Tab",
+    maker: "Micro Labs",
+  };
+  assert.equal(photoMatch(d, [m]), m);
+  for (const patch of [
+    { name: "Paracetamol" },
+    { maker: "" },
+    { maker: "Micro" },
+    { strength: "65mg" },
+    { form: "capsule" },
+    { name: "Dolo SR" },
+  ])
+    assert.equal(photoMatch({ ...d, ...patch }, [m]), undefined);
+  for (const list of [
+    [m, m],
+    [{ ...m, checked: false }],
+    [{ ...m, verification_status: false }],
+  ])
+    assert.equal(photoMatch(d, list), undefined);
+});
+test("Exact catalogue matching rejects partial, combination, modified release and duplicate products", () => {
+  const d = {
+    name: "Example",
+    strength: "5 mg",
+    form: "Tab",
+    maker: "Demo Ltd",
+  };
+  const row = [
+    "Example 5mg Tablet",
+    "Demo Ltd",
+    "tablet",
+    "Ingredient 5mg",
+    11,
+  ];
+  assert.equal(exactReference(d, [row]), row);
+  for (const rows of [
+    [row, row],
+    [["Example 5mg Tablet SR", ...row.slice(1)]],
+    [[...row.slice(0, 3), "Other 10mg + Ingredient 5mg", 22]],
+    [[row[0], "Demo", ...row.slice(2)]],
+  ])
+    assert.equal(exactReference(d, rows), undefined);
+});
+
+import { reviewNumber } from "../src/number-review.ts";
+test("Digit review never replaces decimals, ratios, or ambiguous combinations with a partial number", () => {
+  const image = { width: 10, height: 10, data: new Uint8Array(100) };
+  for (const [text, value] of [
+    ["Tab Demo 0.25mg", "0.25mg"],
+    ["Syr Demo 100mg/5ml", "100mg/5ml"],
+    ["Tab Demo 10mg + 50mg", undefined],
+    ["Tab Demo 4@mg", undefined],
+    ["Qty 10 450.00", undefined],
+  ]) {
+    const r = reviewNumber(
+      {
+        text,
+        words: [[text.split(" ").at(-1), 0, 10]],
+        bbox: { x0: 0, x1: 10, y0: 0, y1: 10 },
+      },
+      image,
+    );
+    assert.equal(r?.value, value);
+  }
+});

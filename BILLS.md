@@ -40,3 +40,18 @@ For a second test, append --fresh to the Python rendering and evaluation command
 | Glucometer strips routed to supplies | 0/8 | 8/8 |
 
 The editable list recovered the first name word for 258 of 308 labels, including entries without a catalogue hit. There were 309 draft medicine rows. The strip metric counts matching supply rows on the same page across all categories, including items labelled pharmacy. In a separate offline extraction test, only 51 of 173 labels with explicit units had both the leading name and correct unit value recovered. Do not use the experimental numeric extraction for automatic entry. No product ID, dosage or clinical accuracy has been established.
+
+## Numerical review and exact matching
+
+Re-run rendering, default OCR and scoring with --fresh or --mixed. The latter uses 104 additional distinct documents in Tahoma, Segoe UI, Georgia and Calibri Bold. For example, run python scripts/bill-images.py --mixed, node scripts/bill-ocr.mjs default --mixed and node --import tsx scripts/evaluate-bills.mjs --mixed. OCR caches must include word coordinates. scripts/digit-templates.py generates digit masks with Pillow. The digit reader compares isolated integer glyphs with six font families. The UI shows a tentative number or falls back to a single parsed OCR value. Strength still requires explicit entry.
+
+| Synthetic set | Original leading word and value | Updated | Same leading word with any suggested value |
+|---|---:|---:|---:|
+| Fresh, Consolas, 104 bills |51/173|126/173|131|
+| Mixed fonts, 104 bills |129/193|159/193|159|
+
+Denominators include only pharmacy-labelled lines with an explicit supported unit. This scores the first name word and value with unit once per label on the same page. Wrong rows, brands and extra predictions are possible. These are development measurements, with repeated layouts and one font shared with the digit features in the first set. The second set was used to check changes, so it is not an independent clinical evaluation.
+
+Run node --import tsx scripts/test-bill-identity.mjs with the local catalogue and Chennai images. Ten synthetic pages of ten items sampled at fixed intervals from simple alphabetic brands with integer mg tablet or capsule presentations. The first broad lookup result identified 96/100 product IDs. With the correct manufacturer provided, the new four-field matcher identified 100/100. This compares workflows with different information. It is not measured manufacturer extraction. The app requires review, does not populate a treatment plan and never sends the image for recognition.
+
+Local photo tests simulated approved records using complete metadata from 22 Pharmassist entries. 18 linked to their expected JPEG, checked by hash and decoder. These tests change no database flags. In production a unique verified library record is required. Only published tablet images display. A package picture is not a loose tablet photo.

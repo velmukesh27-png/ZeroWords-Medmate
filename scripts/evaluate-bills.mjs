@@ -1,3 +1,5 @@
+import sharp from "sharp";
+import { reviewNumber } from "../src/number-review.ts";
 import fs from "node:fs";
 import { buildIndex } from "../src/india-server.ts";
 import { buildNames } from "../src/medicine-lines.ts";
@@ -11,8 +13,13 @@ const names = new Set([
     ),
   ),
 ]);
-const fresh = process.argv.includes("--fresh");
-const root = fresh ? ".workflows/fresh/" : ".workflows/bills/",
+const mixed = process.argv.includes("--mixed");
+const fresh = mixed || process.argv.includes("--fresh");
+const root = mixed
+    ? ".workflows/mixed/"
+    : fresh
+      ? ".workflows/fresh/"
+      : ".workflows/bills/",
   read = (k) => JSON.parse(fs.readFileSync(root + k + ".json")),
   labels = read("labels");
 const norm = (s) =>
@@ -34,7 +41,7 @@ function score(targets, rows, test) {
   return n;
 }
 let csv = [
-  "model,page,condition,items,raw,fullDescriptions,matchedNames,suggestedNames,autoName,withUnit,autoNameAndUnit,stripLabels,stripHits,drafts,nameAndAnyUnit",
+  "model,page,condition,items,raw,fullDescriptions,matchedNames,suggestedNames,autoName,withUnit,autoNameAndUnit,stripLabels,stripHits,drafts,nameAndAnyUnit,revisedCorrect,revisedAny,visualCorrect,visualAny",
 ];
 for (const model of fresh ? ["default"] : ["source", "default", "fast"]) {
   const pages =
@@ -42,7 +49,8 @@ for (const model of fresh ? ["default"] : ["source", "default", "fast"]) {
       ? labels.map((x) => x.document.split("\n").map((text) => ({ text })))
       : read(model);
   if (pages.length !== 104 || labels.length !== 104) throw Error();
-  const counts = pages.map((page, i) => {
+  const counts = [];
+  for (const [i, page] of pages.entries()) {
     const targets = labels[i].label.line_items
       .filter((x) => x.category === "pharmacy")
       .map((x) => norm(x.description));
@@ -85,6 +93,14 @@ for (const model of fresh ? ["default"] : ["source", "default", "fast"]) {
     const strips = labels[i].label.line_items.filter((x) =>
       /glucometer strips/i.test(x.description),
     ).length;
+    const pixels = await sharp(root + i + ".jpg")
+      .greyscale()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const revised = rows.map((x, k) => {
+      const n = reviewNumber(x, { ...pixels.info, data: pixels.data });
+      return { ...drafts[k], strength: n?.value || "", checked: n?.checked };
+    });
     const row = [
       targets.length,
       raw,
@@ -106,10 +122,19 @@ for (const model of fresh ? ["default"] : ["source", "default", "fast"]) {
       ),
       drafts.length,
       score(units, drafts, (t, d) => same(t, d) && !!d.strength),
+      ...[revised, revised.filter((d) => d.checked)].flatMap((ds) => [
+        score(
+          units,
+          ds,
+          (t, d) =>
+            same(t, d) && amount(t) === norm(d.strength).replace(/\s/g, ""),
+        ),
+        score(units, ds, (t, d) => same(t, d) && !!d.strength),
+      ]),
     ];
     csv.push([model, i, i % 2 ? "degraded" : "clean", ...row].join(","));
-    return row;
-  });
+    counts.push(row);
+  }
   for (const cond of [0, 1, 2])
     console.log(
       model,
@@ -119,4 +144,4 @@ for (const model of fresh ? ["default"] : ["source", "default", "fast"]) {
         .reduce((a, b) => a.map((n, i) => n + b[i])),
     );
 }
-fs.writeFileSync(root + "results.csv", csv.join("\n") + "\n");
+fs.writeFileSync(root + "numbers.csv", csv.join("\n") + "\n");

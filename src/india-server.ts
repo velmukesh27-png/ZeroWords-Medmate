@@ -1,3 +1,4 @@
+import { exactReference, type Identity } from "./bill-match.js";
 import { referenceNames } from "./medicine-lines.js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { gunzipSync } from "node:zlib";
@@ -21,7 +22,12 @@ export function buildIndex(bytes: Buffer) {
     ([name, maker, form, ingredients]) =>
       " " + normalize([name, maker, form, ingredients].join(" ")) + " ",
   );
-  const search = (query: string, form: string, offset: number) => {
+  const search = (
+    query: string,
+    form: string,
+    offset: number,
+    details?: Identity,
+  ) => {
     const q = normalize(query);
     const terms = q
       .split(" ")
@@ -37,6 +43,10 @@ export function buildIndex(bytes: Buffer) {
         else rest.push(i);
       }
     return {
+      exact:
+        details && !form && offset === 0
+          ? exactReference(details, rows)
+          : undefined,
       items: first
         .concat(rest)
         .slice(offset, offset + 24)

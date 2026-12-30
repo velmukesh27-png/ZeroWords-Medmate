@@ -344,7 +344,7 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
         </label>
       )}
       {mode === "bills" ? (
-        <LayoutReview key="bill" bill />
+        <LayoutReview key="bill" bill packages={items} />
       ) : mode === "layout" ? (
         <LayoutReview />
       ) : mode === "products" ? (

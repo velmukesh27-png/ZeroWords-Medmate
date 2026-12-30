@@ -1,3 +1,5 @@
+import { reviewNumber } from "./number-review";
+import type { Row } from "./api";
 import { detectBill } from "./bills";
 import { BillDraft } from "./BillDraft";
 import { useEffect, useRef, useState } from "react";
@@ -39,9 +41,11 @@ function LineCrop({ line, image }: { line: Region; image: HTMLCanvasElement }) {
 export function LayoutReview({
   url,
   bill = false,
+  packages = [],
 }: {
   url?: string;
   bill?: boolean;
+  packages?: Row[];
 }) {
   const [file, select] = useState<File>(),
     [message, say] = useState(""),
@@ -148,10 +152,18 @@ export function LayoutReview({
                 text: l.text.trim(),
                 confidence: l.confidence,
                 bbox: l.bbox,
+                words: bill
+                  ? l.words.map((w) => [w.text, w.bbox.x0, w.bbox.x1])
+                  : undefined,
                 pass,
               });
       }
       const result = bill ? detectBill(rows, names) : detect(rows, names);
+      if (bill) {
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        for (const l of result)
+          if (l.candidate) l.numberHint = reviewNumber(l, pixels);
+      }
       show(canvas);
       set(result);
       say(
@@ -202,7 +214,7 @@ export function LayoutReview({
       </h3>
       <p>
         {bill
-          ? "Experimental · English print only. Compare each result with the original. A billed quantity is not a dose. Catalogue search sends the displayed name and strength to MedMate. No plan is created."
+          ? "Experimental · English print only. Compare each result with the original. A billed quantity is not a dose. Catalogue search sends the displayed product details including manufacturer to MedMate. No plan is created."
           : "Experimental · May miss handwriting and misread numbers. No automatic selections or changes to plans."}
       </p>
       {!url && (
@@ -258,6 +270,7 @@ export function LayoutReview({
           </details>
           {bill ? (
             <BillDraft
+              packages={packages}
               lines={possible.map((l) => ({ ...l, supply: !!l.supply }))}
               crop={(l) => <LineCrop line={l} image={page} />}
             />

@@ -4,6 +4,8 @@ export type Region = {
   confidence: number;
   bbox: Box;
   pass: string;
+  words?: [string, number, number][];
+  numberHint?: { value: string; checked: boolean };
 };
 const directions =
   /\b(stop|stopped|avoid|hold|omit|allergic|allergies|allergy|discontinue|discontinued|cancel|do not|not to|no longer)\b/i;

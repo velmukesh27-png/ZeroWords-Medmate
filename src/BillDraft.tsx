@@ -1,3 +1,5 @@
+import type { Row } from "./api";
+import { photoMatch, identity } from "./bill-match";
 import { useState, type ReactNode } from "react";
 import { fields, detectBill } from "./bills";
 import { IndiaSearch } from "./IndiaSearch";
@@ -10,12 +12,15 @@ function draft(id: number, line?: Line) {
     supply: !!line?.supply,
     ...fields(line?.text || ""),
     strength: "",
+    maker: "",
   };
 }
 export function BillDraft({
   lines,
+  packages,
   crop,
 }: {
+  packages: Row[];
   lines: Line[];
   crop: (l: Line) => ReactNode;
 }) {
@@ -42,7 +47,9 @@ export function BillDraft({
             <h4>
               {supply ? "Supplies" : "Medicines"} ({group.length})
             </h4>
-            {group.map(({ id, line, name, strength, form }) => {
+            {group.map(({ id, line, name, strength, form, maker }) => {
+              const details = { name, strength, form, maker };
+              const photo = photoMatch(details, packages);
               const query = [name.trim(), strength.trim()]
                 .filter(Boolean)
                 .join(" ");
@@ -73,6 +80,7 @@ export function BillDraft({
                         <label>
                           Form
                           <input
+                            maxLength={70}
                             value={form}
                             onChange={(e) =>
                               change(id, { form: e.target.value })
@@ -95,6 +103,35 @@ export function BillDraft({
                           Catalogue word from original scan · {line.matches[0]}
                         </small>
                       ) : null}
+                      {line?.numberHint && (
+                        <strong>
+                          Unverified{" "}
+                          {line.numberHint.checked
+                            ? "digit reading"
+                            : "OCR text"}{" "}
+                          · {line.numberHint.value}. Compare with the image
+                          before entering a value.
+                        </strong>
+                      )}
+                      <label>
+                        Manufacturer for exact matching
+                        <input
+                          maxLength={120}
+                          value={maker}
+                          onChange={(e) =>
+                            change(id, { maker: e.target.value })
+                          }
+                        />
+                      </label>
+                      {photo ? (
+                        <Photos key={photo.id} item={photo} />
+                      ) : (
+                        <small>
+                          {identity(details)
+                            ? "No unique verified photograph for these details."
+                            : "To find a photo, enter the brand, strength, form and manufacturer from the pack."}
+                        </small>
+                      )}
                       {!strength && (
                         <strong>
                           Enter strength or volume from the original if needed.
@@ -117,7 +154,11 @@ export function BillDraft({
                           : "Search Indian catalogue · " + query}
                       </button>
                       {lookup?.id === id && (
-                        <IndiaSearch key={lookup.query} query={lookup.query} />
+                        <IndiaSearch
+                          details={identity(details) ? details : undefined}
+                          key={lookup.query}
+                          query={lookup.query}
+                        />
                       )}
                     </>
                   )}
@@ -161,6 +202,42 @@ export function BillDraft({
           </section>
         );
       })}
+    </section>
+  );
+}
+
+function Photos({ item }: { item: Row }) {
+  const [failed, fail] = useState<string[]>([]);
+  const media = [
+    ["Package", item.url],
+    ["Tablet front", item.tablet?.published && item.tablet.front],
+    ["Tablet back", item.tablet?.published && item.tablet.back],
+  ];
+  return (
+    <section>
+      <b>
+        Matched library record · {item.brand_name} · {item.strength} ·{" "}
+        {item.dosage_form} · {item.manufacturer}
+      </b>
+      {media.map(([label, url]) =>
+        url && !failed.includes(url) ? (
+          <figure key={label}>
+            <a href={url} target="_blank" rel="noreferrer">
+              <img
+                style={{ width: "100%", maxHeight: 200, objectFit: "contain" }}
+                src={url}
+                alt={item.brand_name + " " + label}
+                onError={() => fail((v) => [...v, url])}
+              />
+            </a>
+            <figcaption>
+              {label} · {label === "Package" ? item.credit : item.tablet.credit}
+            </figcaption>
+          </figure>
+        ) : null,
+      )}
+      {!item.tablet?.published && <p>No verified loose tablet photos.</p>}
+      {failed.length > 0 && <p>Photo unavailable. Refresh to renew access.</p>}
     </section>
   );
 }

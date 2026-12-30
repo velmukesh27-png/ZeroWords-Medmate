@@ -1,3 +1,4 @@
+import type { Identity } from "./bill-match";
 import { useEffect, useState } from "react";
 import { api } from "./api";
 const sources: Record<number, string> = {
@@ -6,17 +7,24 @@ const sources: Record<number, string> = {
   173579: "PAN%20D.pdf",
 };
 type Result = {
+  exact?: [string, string, string, string, number];
   items: [string, string, string, string, number][];
   forms: string[];
   total: number;
   count: number;
 };
-export function IndiaSearch({ query }: { query: string }) {
+export function IndiaSearch({
+  query,
+  details,
+}: {
+  query: string;
+  details?: Identity;
+}) {
   const [form, select] = useState(""),
     [page, go] = useState({ key: "", offset: 0 }),
     [retry, again] = useState(0);
   const q = query.trim(),
-    key = JSON.stringify([q, form]),
+    key = JSON.stringify([q, form, details]),
     offset = page.key === key ? page.offset : 0;
   const [response, set] = useState<{
     key: string;
@@ -32,7 +40,7 @@ export function IndiaSearch({ query }: { query: string }) {
     let live = true;
     const timer = setTimeout(
       () =>
-        api("india", { query: q, form, offset })
+        api("india", { query: q, form, offset, details })
           .then((data) => {
             if (live) set({ key, offset, data });
           })
@@ -78,6 +86,24 @@ export function IndiaSearch({ query }: { query: string }) {
           conflicts and duplicate presentations.
         </small>
       </section>
+      {data && details && !form && !offset && (
+        <section className="scanLine">
+          {data.exact ? (
+            <>
+              <b>One catalogue record matches all four fields</b>
+              <span>
+                {data.exact[0]} · {data.exact[1]} · {data.exact[3]} · #
+                {data.exact[4]}
+              </span>
+            </>
+          ) : (
+            <b>No unique exact catalogue match</b>
+          )}
+          <small>
+            Broader search results below may include other products.
+          </small>
+        </section>
+      )}
       {response?.data && (
         <label>
           Dosage form{" "}
