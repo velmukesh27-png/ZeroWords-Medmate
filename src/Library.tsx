@@ -305,8 +305,16 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
         >
           Scan lab
         </button>
+        <button
+          type="button"
+          className="light"
+          aria-pressed={mode === "bills"}
+          onClick={() => switchMode("bills")}
+        >
+          Pharmacy bills
+        </button>
       </div>
-      {mode !== "layout" && (
+      {mode !== "bills" && mode !== "layout" && (
         <label className="find">
           <Search />
           <input
@@ -335,7 +343,9 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           />
         </label>
       )}
-      {mode === "layout" ? (
+      {mode === "bills" ? (
+        <LayoutReview key="bill" bill />
+      ) : mode === "layout" ? (
         <LayoutReview />
       ) : mode === "products" ? (
         <IndiaSearch query={query} />

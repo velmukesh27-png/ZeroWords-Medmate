@@ -246,3 +246,24 @@ test("layout separates headings, preserves repeated rows, merges duplicate passe
   );
   assert.deepEqual(detect([], names), []);
 });
+
+import { detectBill } from "../src/bills.ts";
+test("Bill text never converts totals, returns or supplies into medicines", () => {
+  const rows = [
+    "Patient: Alex 123",
+    "TOTAL 100 200",
+    "Returned Tab Alex 10mg",
+    "Glucometer strips 50 200",
+    "Tab Metformin 500mg 10 20",
+    "Cap Qxyz 10mg 10 100",
+    "Dolo 650 10 50",
+  ].map((text) => ({ text, confidence: 90 }));
+  const found = detectBill(
+    rows,
+    new Set(["alex", "total", "metformin", "dolo", "glucometer"]),
+  ).filter((r) => r.candidate);
+  assert.deepEqual(
+    found.map((r) => r.matches),
+    [["metformin"], [], ["dolo"]],
+  );
+});

@@ -1,3 +1,5 @@
+import { detectBill } from "./bills";
+import { IndiaSearch } from "./IndiaSearch";
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { buildNames, detect, type Region } from "./medicine-lines";
@@ -34,7 +36,14 @@ function LineCrop({ line, image }: { line: Region; image: HTMLCanvasElement }) {
     />
   );
 }
-export function LayoutReview({ url }: { url?: string }) {
+export function LayoutReview({
+  url,
+  bill = false,
+}: {
+  url?: string;
+  bill?: boolean;
+}) {
+  const [lookup, find] = useState("");
   const [file, select] = useState<File>(),
     [message, say] = useState(""),
     [busy, setBusy] = useState(false);
@@ -52,6 +61,7 @@ export function LayoutReview({ url }: { url?: string }) {
   useEffect(() => () => stop(), []);
   function reset() {
     stop();
+    find("");
     show(undefined);
     set([]);
     say("");
@@ -115,11 +125,15 @@ export function LayoutReview({ url }: { url?: string }) {
       }
       worker.current = reader;
       const rows: Region[] = [];
-      for (const pass of [PSM.SINGLE_BLOCK, PSM.SPARSE_TEXT]) {
+      for (const pass of bill
+        ? [PSM.SINGLE_BLOCK]
+        : [PSM.SINGLE_BLOCK, PSM.SPARSE_TEXT]) {
         say(
-          pass === PSM.SINGLE_BLOCK
-            ? "1 of 2 · Reading continuous lines…"
-            : "2 of 2 · Finding separate text regions…",
+          bill
+            ? "Reading printed bill…"
+            : pass === PSM.SINGLE_BLOCK
+              ? "1 of 2 · Reading continuous lines…"
+              : "2 of 2 · Finding separate text regions…",
         );
         await reader.setParameters({ tessedit_pageseg_mode: pass });
         const { data } = await reader.recognize(
@@ -138,7 +152,7 @@ export function LayoutReview({ url }: { url?: string }) {
                 pass,
               });
       }
-      const result = detect(rows, names);
+      const result = bill ? detectBill(rows, names) : detect(rows, names);
       show(canvas);
       set(result);
       say(
@@ -174,22 +188,36 @@ export function LayoutReview({ url }: { url?: string }) {
           product name and strength.
         </small>
       )}
+      {bill &&
+        l.matches.map((w) => (
+          <div key={w}>
+            <button
+              className="light"
+              type="button"
+              onClick={() => find(lookup === i + w ? "" : i + w)}
+            >
+              {lookup === i + w ? "Close" : "Search Indian catalogue for " + w}
+            </button>
+            {lookup === i + w && <IndiaSearch key={w} query={w} />}
+          </div>
+        ))}
     </article>
   );
   return (
     <section className="scanReview">
       <h3>
         <ScanText />
-        Medicine-line test
+        {bill ? "Printed pharmacy bill" : "Medicine-line test"}
       </h3>
       <p>
-        Experimental · May miss handwriting and misread numbers. No automatic
-        selections or changes to plans.
+        {bill
+          ? "Experimental · English print only. Compare each result with the original. A billed quantity is not a dose. Catalogue search sends only the selected word to MedMate. No plan is created."
+          : "Experimental · May miss handwriting and misread numbers. No automatic selections or changes to plans."}
       </p>
       {!url && (
         <label>
-          Choose a fictional prescription · PNG, JPEG or WebP up to 5 MB. The
-          image and recognised text stay on this device.
+          Choose a fictional {bill ? "bill" : "prescription"} · PNG, JPEG or
+          WebP up to 5 MB. The image and full text stay on this device.
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
