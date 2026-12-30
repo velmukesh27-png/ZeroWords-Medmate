@@ -3,11 +3,17 @@ import json, random, collections
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 root=Path('.workflows')
-out=root/'bills'
+import sys
+holdout='--fresh' in sys.argv
+out=root/('fresh' if holdout else 'bills')
 out.mkdir(exist_ok=True)
 def load(split):
     return [x for s in (root/(split+'.jsonl')).read_text(encoding='utf8').splitlines() if s.strip() and (x:=json.loads(s)).get('document_type')=='pharmacy_bill' and x['language']=='en']
 data=load('test_original')+load('test_hard')+random.Random(8621).sample(load('train'),100)
+if holdout:
+    seen={x['document'] for x in data}
+    pool={x['document']:x for x in load('train') if x['document'] not in seen}
+    data=random.Random(224).sample(list(pool.values()),104)
 assert len(data)==104
 font=ImageFont.truetype('consola.ttf',25)
 for n,x in enumerate(data):

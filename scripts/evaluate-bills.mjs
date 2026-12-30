@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { buildIndex } from "../src/india-server.ts";
 import { buildNames } from "../src/medicine-lines.ts";
-import { detectBill } from "../src/bills.ts";
+import { fields, detectBill } from "../src/bills.ts";
 const index = buildIndex(fs.readFileSync(".workflows/products.json.gz"));
 const names = new Set([
   ...index.names,
@@ -11,7 +11,8 @@ const names = new Set([
     ),
   ),
 ]);
-const root = ".workflows/bills/",
+const fresh = process.argv.includes("--fresh");
+const root = fresh ? ".workflows/fresh/" : ".workflows/bills/",
   read = (k) => JSON.parse(fs.readFileSync(root + k + ".json")),
   labels = read("labels");
 const norm = (s) =>
@@ -33,9 +34,9 @@ function score(targets, rows, test) {
   return n;
 }
 let csv = [
-  "model,page,condition,items,raw,fullDescriptions,matchedNames,suggestedNames",
+  "model,page,condition,items,raw,fullDescriptions,matchedNames,suggestedNames,autoName,withUnit,autoNameAndUnit,stripLabels,stripHits,drafts,nameAndAnyUnit",
 ];
-for (const model of ["source", "default", "fast"]) {
+for (const model of fresh ? ["default"] : ["source", "default", "fast"]) {
   const pages =
     model === "source"
       ? labels.map((x) => x.document.split("\n").map((text) => ({ text })))
@@ -45,7 +46,8 @@ for (const model of ["source", "default", "fast"]) {
     const targets = labels[i].label.line_items
       .filter((x) => x.category === "pharmacy")
       .map((x) => norm(x.description));
-    const rows = detectBill(page, names).filter((x) => x.candidate);
+    const all = detectBill(page, names);
+    const rows = all.filter((x) => x.candidate);
     const suggestions = rows.flatMap((x) => x.matches);
     const raw = score(targets, page, (t, r) =>
       (" " + norm(r.text) + " ").includes(" " + t + " "),
@@ -64,7 +66,47 @@ for (const model of ["source", "default", "fast"]) {
           )
           .match(/[a-z]+/)?.[0] === w,
     );
-    const row = [targets.length, raw, full, hits, suggestions.length];
+    const drafts = rows.map((x) => fields(x.text));
+    const first = (t) =>
+      t
+        .replace(
+          /^(?:tabs?|tablets?|caps?|capsules?|inj|injection|syp|syr|syrup|inhaler|lozenges)\s+/,
+          "",
+        )
+        .match(/[a-z]+/)?.[0];
+    const same = (t, d) => first(t) === norm(d.name).match(/[a-z]+/)?.[0];
+    const amount = (t) =>
+      t
+        .match(
+          /\b\d+(?:\.\d+)?\s*(?:mg|ml|g|gm|mcg|iu)(?:\s*\/\s*(?:\d+\s*)?(?:ml|mg|g))?\b/,
+        )?.[0]
+        .replace(/\s/g, "");
+    const units = targets.filter(amount);
+    const strips = labels[i].label.line_items.filter((x) =>
+      /glucometer strips/i.test(x.description),
+    ).length;
+    const row = [
+      targets.length,
+      raw,
+      full,
+      hits,
+      suggestions.length,
+      score(targets, drafts, same),
+      units.length,
+      score(
+        units,
+        drafts,
+        (t, d) =>
+          same(t, d) && amount(t) === norm(d.strength).replace(/\s/g, ""),
+      ),
+      strips,
+      Math.min(
+        strips,
+        all.filter((x) => x.supply && /glucometer strips/i.test(x.text)).length,
+      ),
+      drafts.length,
+      score(units, drafts, (t, d) => same(t, d) && !!d.strength),
+    ];
     csv.push([model, i, i % 2 ? "degraded" : "clean", ...row].join(","));
     return row;
   });

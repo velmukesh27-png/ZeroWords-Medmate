@@ -1,12 +1,12 @@
 import { detectBill } from "./bills";
-import { IndiaSearch } from "./IndiaSearch";
+import { BillDraft } from "./BillDraft";
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { buildNames, detect, type Region } from "./medicine-lines";
 import type { Worker } from "tesseract.js";
 import { TriangleAlert, ScanText } from "lucide-react";
 import "./scan.css";
-type Result = ReturnType<typeof detect>[number];
+type Result = ReturnType<typeof detect>[number] & { supply?: boolean };
 async function vocabulary() {
   const [india, existing] = await Promise.all([
     api("scanNames"),
@@ -43,7 +43,6 @@ export function LayoutReview({
   url?: string;
   bill?: boolean;
 }) {
-  const [lookup, find] = useState("");
   const [file, select] = useState<File>(),
     [message, say] = useState(""),
     [busy, setBusy] = useState(false);
@@ -61,7 +60,7 @@ export function LayoutReview({
   useEffect(() => () => stop(), []);
   function reset() {
     stop();
-    find("");
+
     show(undefined);
     set([]);
     say("");
@@ -157,7 +156,12 @@ export function LayoutReview({
       set(result);
       say(
         result.filter((r) => r.candidate).length +
-          " possible medicine lines. Review the full image for missed or repeated text.",
+          " possible medicine lines. " +
+          (bill
+            ? result.filter((r) => "supply" in r && r.supply).length +
+              " supplies. "
+            : "") +
+          "Review the full image for missed or repeated text.",
       );
     } catch {
       if (generation === current.current)
@@ -172,8 +176,8 @@ export function LayoutReview({
       }
     }
   }
-  const possible = lines.filter((l) => l.candidate),
-    others = lines.filter((l) => !l.candidate);
+  const possible = lines.filter((l) => l.candidate || l.supply),
+    others = lines.filter((l) => !l.candidate && !l.supply);
   const row = (l: Result, i: number) => (
     <article key={i} className="scanLine">
       <strong>
@@ -188,19 +192,6 @@ export function LayoutReview({
           product name and strength.
         </small>
       )}
-      {bill &&
-        l.matches.map((w) => (
-          <div key={w}>
-            <button
-              className="light"
-              type="button"
-              onClick={() => find(lookup === i + w ? "" : i + w)}
-            >
-              {lookup === i + w ? "Close" : "Search Indian catalogue for " + w}
-            </button>
-            {lookup === i + w && <IndiaSearch key={w} query={w} />}
-          </div>
-        ))}
     </article>
   );
   return (
@@ -211,7 +202,7 @@ export function LayoutReview({
       </h3>
       <p>
         {bill
-          ? "Experimental · English print only. Compare each result with the original. A billed quantity is not a dose. Catalogue search sends only the selected word to MedMate. No plan is created."
+          ? "Experimental · English print only. Compare each result with the original. A billed quantity is not a dose. Catalogue search sends the displayed name and strength to MedMate. No plan is created."
           : "Experimental · May miss handwriting and misread numbers. No automatic selections or changes to plans."}
       </p>
       {!url && (
@@ -235,7 +226,7 @@ export function LayoutReview({
           </button>
         ) : (
           <button type="button" disabled={!url && !file} onClick={scan}>
-            Detect medicine lines
+            {bill ? "Fill bill list" : "Detect medicine lines"}
           </button>
         )}
         {page && (
@@ -265,7 +256,14 @@ export function LayoutReview({
               }}
             />
           </details>
-          {possible.map(row)}
+          {bill ? (
+            <BillDraft
+              lines={possible.map((l) => ({ ...l, supply: !!l.supply }))}
+              crop={(l) => <LineCrop line={l} image={page} />}
+            />
+          ) : (
+            possible.map(row)
+          )}
           <details>
             <summary>Warnings and other text ({others.length})</summary>
             {others.slice(0, visible).map(row)}

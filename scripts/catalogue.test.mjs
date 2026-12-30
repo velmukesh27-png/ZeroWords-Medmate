@@ -267,3 +267,37 @@ test("Bill text never converts totals, returns or supplies into medicines", () =
     [["metformin"], [], ["dolo"]],
   );
 });
+
+import { fields } from "../src/bills.ts";
+test("Separate equipment from medicine packaging and preserve printed units", () => {
+  const rows = [
+    "5 Glucometer strips (50) STe2 12/27 1 899.60 899.00",
+    "Tab Metformin 500mg 2 strips 45.00",
+    "4 Insulin Glargine 100IU/ml pen IG55 06/27 1 845.00",
+    "Refund Glucometer strips (50)",
+  ].map((text) => ({ text, confidence: 91 }));
+  const found = detectBill(rows, new Set(["metformin", "insulin"]));
+  assert.deepEqual(
+    found.map((r) => [r.candidate, r.supply]),
+    [
+      [false, true],
+      [true, false],
+      [true, false],
+      [false, false],
+    ],
+  );
+  assert.equal(fields(rows[0].text).name, "Glucometer strips (50)");
+  assert.deepEqual(fields(rows[2].text), {
+    name: "Insulin Glargine",
+    form: "pen",
+    strength: "100IU/ml",
+  });
+  for (const s of [
+    "Tab Demo 4@mg",
+    "Tab Demo 500/20mg",
+    "Tab Demo 10mg + 20mg",
+    "Tab Demo 2 strips 10 50.00",
+    "Tab Demo 10.00",
+  ])
+    assert.equal(fields(s).strength, "");
+});
