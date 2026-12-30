@@ -55,3 +55,18 @@ Denominators include only pharmacy-labelled lines with an explicit supported uni
 Run node --import tsx scripts/test-bill-identity.mjs with the local catalogue and Chennai images. Ten synthetic pages of ten items sampled at fixed intervals from simple alphabetic brands with integer mg tablet or capsule presentations. The first broad lookup result identified 96/100 product IDs. With the correct manufacturer provided, the new four-field matcher identified 100/100. This compares workflows with different information. It is not measured manufacturer extraction. The app requires review, does not populate a treatment plan and never sends the image for recognition.
 
 Local photo tests simulated approved records using complete metadata from 22 Pharmassist entries. 18 linked to their expected JPEG, checked by hash and decoder. These tests change no database flags. In production a unique verified library record is required. Only published tablet images display. A package picture is not a loose tablet photo.
+
+## Manufacturer extraction and photographs
+
+In Library → Pharmacy bills use Fill bill list. A unique printed maker from the Indian reference or package library fills the editable field. Check this against the package. Mixed manufacturer/marketer columns and aligned continuation lines produce tentative hints. The software does not infer manufacturer from the brand alone. Manually verify strength. Local OCR requires a staff session to load the catalogue. No photos are promoted into verified records.
+
+Run node --import tsx scripts/test-makers.mjs using the same catalogue export, installed fonts and built OCR assets. Ten generated pages contain 100 selected simple branded products and their manufacturers separated with vertical bars. The test uses the actual OCR manufacturer output and offline digit hints to exercise the strict matcher. Manufacturer and ID were correct on 99 lines with one abstention. The first broad search result identified 96. This experiment is restricted to single-word brands, integer milligrams, tablet/capsule forms and printed company names from the same catalogue. It does not assess coverage on receipt photos.
+
+### Public invoice spot checks
+
+Only local, cropped item tables were scored. No private document assets are distributed. Results reflect development examples, including layout adjustments on the same rows.
+
+* [Sun Pharma invoice document, pages 2–4](https://sunpharma.com/wp-content/uploads/2022/03/ConsolidatedCustomerInvoice-45079160-J3L-1636202081.pdf#page=2). Rendered at 200 dpi with Poppler, item region x 50 y 640 width 1530 height 330. All three medicine rows were detected, including two batches of one product. The three printed MFR/MKT strings appeared as hints. The column does not establish manufacturer identity. No manufacturer was confirmed. A malt beverage was excluded after adjusting wrapped rows.
+* [Aditya Institute of Technology and Management, pages 41–42](https://www.adityatekkali.edu.in/Files/RD/34-67-80-fdc-fdp-p-1-2019-20-brn-IT%20%281%29.pdf#page=41). Two sideways Apollo Pharmacy till slips. Rendered with long side 2280 pixels, cropped and rotated upright before OCR. The cleaner sanitizer line appeared as a supply. The obscured line was missed. Neither generated a medicine. Raw PDF upload and automatic rotation are outside this test.
+
+Library → Indian photo references includes four Wikimedia Commons files. Author, source, version and license links are in src/IndianPhotos.tsx. The photos are hosted static comparison resources. No manufacturer endorsement, official verification or patient linkage is implied.

@@ -10,9 +10,9 @@ function draft(id: number, line?: Line) {
     id,
     line,
     supply: !!line?.supply,
-    ...fields(line?.text || ""),
+    ...fields(line?.productText || line?.text || ""),
     strength: "",
-    maker: "",
+    maker: line?.maker || "",
   };
 }
 export function BillDraft({
@@ -71,7 +71,9 @@ export function BillDraft({
                     <input
                       value={name}
                       maxLength={80}
-                      onChange={(e) => change(id, { name: e.target.value })}
+                      onChange={(e) =>
+                        change(id, { name: e.target.value, maker: "" })
+                      }
                     />
                   </label>
                   {!supply && (
@@ -123,6 +125,12 @@ export function BillDraft({
                           }
                         />
                       </label>
+                      {line?.makerNote && <strong>{line.makerNote}</strong>}
+                      {line?.maker && maker === line.maker && (
+                        <small>
+                          Read from bill · {line.maker}. Check against the pack.
+                        </small>
+                      )}
                       {photo ? (
                         <Photos key={photo.id} item={photo} />
                       ) : (

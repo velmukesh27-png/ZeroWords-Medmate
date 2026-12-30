@@ -179,8 +179,10 @@ app.post("/api/:action", async (req, res) => {
     if (!["administrator", "pharmacist"].includes(data?.role))
       return res.sendStatus(403);
     try {
-      if (a === "scanNames")
-        return res.json({ names: (await catalogue(cloud)).names });
+      if (a === "scanNames") {
+        const { names, makers } = await catalogue(cloud);
+        return res.json({ names, makers });
+      }
       return res.json(
         (await catalogue(cloud))(d.query, d.form, d.offset, d.details),
       );

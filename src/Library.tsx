@@ -1,3 +1,4 @@
+import { IndianPhotos } from "./IndianPhotos";
 import { LayoutReview } from "./LayoutReview";
 import { IndiaSearch } from "./IndiaSearch";
 import { PillReference } from "./PillReference";
@@ -253,6 +254,17 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           Chennai photos
         </button>
         <button
+          type="button"
+          aria-pressed={mode === "indianPhotos"}
+          className="light"
+          onClick={() => {
+            search("");
+            switchMode("indianPhotos");
+          }}
+        >
+          Indian photo references
+        </button>
+        <button
           className="light"
           aria-pressed={mode === "products"}
           onClick={() => {
@@ -322,19 +334,21 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
             aria-label="Search medicine catalogue"
             value={query}
             placeholder={
-              mode === "products"
-                ? "Brand, ingredient or manufacturer"
-                : mode === "nlm"
-                  ? "Search name, strength, NDC or RxCUI"
-                  : mode === "hand"
-                    ? "Search a handwritten word"
-                    : mode === "chennai"
-                      ? "Search a photo label, e.g. Dolo 650"
-                      : mode === "india"
-                        ? "Try Dolo 650, paracetamol or Cipla"
-                        : mode === "rx"
-                          ? "Generic name, strength or RxCUI"
-                          : "Name, strength, brand or barcode"
+              mode === "indianPhotos"
+                ? "Search photo name or source"
+                : mode === "products"
+                  ? "Brand, ingredient or manufacturer"
+                  : mode === "nlm"
+                    ? "Search name, strength, NDC or RxCUI"
+                    : mode === "hand"
+                      ? "Search a handwritten word"
+                      : mode === "chennai"
+                        ? "Search a photo label, e.g. Dolo 650"
+                        : mode === "india"
+                          ? "Try Dolo 650, paracetamol or Cipla"
+                          : mode === "rx"
+                            ? "Generic name, strength or RxCUI"
+                            : "Name, strength, brand or barcode"
             }
             onChange={(e) => {
               search(e.target.value);
@@ -343,7 +357,9 @@ export function Library({ state, run }: Pick<Props, "state" | "run">) {
           />
         </label>
       )}
-      {mode === "bills" ? (
+      {mode === "indianPhotos" ? (
+        <IndianPhotos query={query} />
+      ) : mode === "bills" ? (
         <LayoutReview key="bill" bill packages={items} />
       ) : mode === "layout" ? (
         <LayoutReview />

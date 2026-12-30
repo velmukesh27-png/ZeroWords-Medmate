@@ -56,7 +56,10 @@ export function buildIndex(bytes: Buffer) {
       total: rows.length,
     };
   };
-  return Object.assign(search, { names: referenceNames(rows) });
+  return Object.assign(search, {
+    names: referenceNames(rows),
+    makers: [...new Set(rows.map((r) => r[1]))],
+  });
 }
 let cache: Promise<ReturnType<typeof buildIndex>> | undefined;
 export async function catalogue(db: SupabaseClient) {

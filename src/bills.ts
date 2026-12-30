@@ -1,6 +1,7 @@
+import { billMakers } from "./bill-maker";
 import type { Region } from "./medicine-lines";
 const skip =
-  /\b(plot|less|balance|change|gross|female|male|invoice|gstin|cgst|sgst|address|phone|customer|patient|doctor|dr|pharmacy|pharmacist|total|payment|discount|payable|refund|return(?:ed)?|cancelled|void|subtotal|taxable|savings|prescriber|disclaimer|fictional|unknown test item|do not use|consultation)\b/i;
+  /\b(malt|milk powder|health drink|plot|less|balance|change|gross|female|male|invoice|gstin|cgst|sgst|address|phone|customer|patient|doctor|dr|pharmacy|pharmacist|total|payment|discount|payable|refund|return(?:ed)?|cancelled|void|subtotal|taxable|savings|prescriber|disclaimer|fictional|unknown test item|do not use|consultation)\b/i;
 const supply =
   /\b(gluco\s*meter|glucomer|(?:glucose|test|sugar|ketone|urine)\s+strips?|lancets?|gloves?|masks?|bandages?|thermometer|oximeter|gauze|cotton roll|swabs?|tape|cannula|iv (?:fluid )?set|suture|bp monitor|sanitizer|surgical clips|suction drain)\b/i;
 const form =
@@ -33,17 +34,22 @@ export function fields(text: string) {
     .trim();
   return { name, strength, form: dosage };
 }
-export function detectBill(rows: Region[], names: Set<string>) {
-  return rows.map((r) => {
-    const t = r.text.trim();
+export function detectBill(
+  rows: Region[],
+  names: Set<string>,
+  makers: string[] = [],
+) {
+  return billMakers(rows, makers).map((r) => {
+    const t = (r.productText || r.text).trim();
     const excluded =
-      skip.test(t) ||
+      skip.test(r.text) ||
       /^(?:hsn|code|gst|qty|batch|exp|mrp|price|amount|bill|date|cash|net|paid|tax|order|txn|disc)\b/i.test(
         t,
       );
     const isSupply =
       !excluded &&
       (supply.test(t) ||
+        /\bhand saniti[sz]er\b/i.test(t) ||
         (/\bsyringes?\b/i.test(t) &&
           !/\b(prefilled|inj|injection)\b/i.test(t)));
     const words = t.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
@@ -58,7 +64,7 @@ export function detectBill(rows: Region[], names: Set<string>) {
     );
     const signal =
       form.test(t) ||
-      unit.test(t) ||
+      (unit.test(t) && (!/%/.test(t) || !!match)) ||
       /\b(ors|multivitamin|nasal spray|insulin|vitamin\s+[a-z]\d*)\b/i.test(t);
     const candidate =
       !excluded &&

@@ -1,3 +1,4 @@
+import { chennai } from "./chennai-data";
 import { reviewNumber } from "./number-review";
 import type { Row } from "./api";
 import { detectBill } from "./bills";
@@ -14,10 +15,13 @@ async function vocabulary() {
     api("scanNames"),
     fetch("/india-brands.json").then((r) => r.json()),
   ]);
-  return new Set<string>([
-    ...india.names,
-    ...buildNames(existing.brands.map((r: { brand: string }) => r.brand)),
-  ]);
+  return {
+    makers: (india.makers || []) as string[],
+    names: new Set<string>([
+      ...india.names,
+      ...buildNames(existing.brands.map((r: { brand: string }) => r.brand)),
+    ]),
+  };
 }
 function LineCrop({ line, image }: { line: Region; image: HTMLCanvasElement }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -108,10 +112,9 @@ export function LayoutReview({
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       bitmap.close();
-      const [{ createWorker, OEM, PSM }, names] = await Promise.all([
-        import("tesseract.js"),
-        vocabulary(),
-      ]);
+      const [{ createWorker, OEM, PSM }, { names, makers }] = await Promise.all(
+        [import("tesseract.js"), vocabulary()],
+      );
       if (generation !== current.current) return;
       const base = location.origin + "/scan";
       const reader = await createWorker("eng", OEM.LSTM_ONLY, {
@@ -158,11 +161,18 @@ export function LayoutReview({
                 pass,
               });
       }
-      const result = bill ? detectBill(rows, names) : detect(rows, names);
+      const result = bill
+        ? detectBill(rows, names, [
+            ...makers,
+            ...chennai.flatMap((g) => (g.product?.[4] ? [g.product[4]] : [])),
+            ...packages.map((m) => m.manufacturer).filter(Boolean),
+          ])
+        : detect(rows, names);
       if (bill) {
         const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
         for (const l of result)
-          if (l.candidate) l.numberHint = reviewNumber(l, pixels);
+          if (l.candidate && !("makerNote" in l))
+            l.numberHint = reviewNumber(l, pixels);
       }
       show(canvas);
       set(result);

@@ -381,3 +381,58 @@ test("Digit review never replaces decimals, ratios, or ambiguous combinations wi
     assert.equal(r?.value, value);
   }
 });
+
+test("Bill manufacturer extraction requires a unique printed maker and avoids marketing data", () => {
+  const makers = ["Test Labs", "Other Ltd"];
+  const read = (text) =>
+    detectBill([{ text, confidence: 99 }], new Set(), makers)[0].maker;
+  assert.equal(read("Tab Demo 10mg | TEST LABS | 25"), "Test Labs");
+  assert.equal(read("Tab Demo 10mg Mfg by Other Ltd"), "Other Ltd");
+  for (const t of [
+    "Tab Demo 10mg",
+    "Tab Demo 10mg | Test Labs | Other Ltd",
+    "Tab Demo | Marketed by Test Labs",
+    "Patient | Test Labs",
+    "Tab Demo | Test",
+    "Tab Demo | Unknown Labs",
+  ])
+    assert.equal(read(t), undefined);
+  const item = detectBill(
+    [{ text: "ITEM MFR/MKT" }, { text: "Tab Demo 10mg | Test Labs" }],
+    new Set(),
+    makers,
+  )[1];
+  assert.equal(item.maker, undefined);
+  assert.ok(item.makerNote);
+});
+test("Wrapped rows keep manufacturer hints separate from verified product fields", () => {
+  const lines = detectBill(
+    [
+      {
+        text: "EXAMPLE TEST 30049 A1 03/27",
+        bbox: { x0: 0, x1: 190, y0: 0, y1: 12 },
+        words: [
+          ["EXAMPLE", 0, 45],
+          ["TEST", 55, 78],
+          ["30049", 100, 130],
+        ],
+      },
+      {
+        text: "400MG TABLET LABS 094",
+        bbox: { x0: 0, x1: 155, y0: 14, y1: 26 },
+        words: [
+          ["400MG", 0, 24],
+          ["TABLET", 26, 48],
+          ["LABS", 55, 80],
+          ["094", 102, 125],
+        ],
+      },
+    ],
+    new Set(),
+    ["Test Labs"],
+  );
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].maker, undefined);
+  assert.match(lines[0].makerNote, /TEST LABS/);
+  assert.equal(lines[0].productText, "EXAMPLE 400MG TABLET");
+});
