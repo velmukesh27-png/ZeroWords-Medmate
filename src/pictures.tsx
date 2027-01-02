@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { Camera } from "lucide-react";
+import { CabinetVoice } from "./Cabinet";
 import { Practice, ClockFace } from "./practice";
 import { countable } from "./practice-model";
 import { Bottle } from "./visual";
@@ -56,6 +59,15 @@ export function Pictures({
           <BookOpen />
         </button>
       </header>
+      {!config.offline && (
+        <div className="cab-shortcut">
+          <Link to="/Cabinet">
+            <Camera />
+            My Medicine Cabinet
+          </Link>
+          <CabinetVoice language={state.language} />
+        </div>
+      )}
       {!plans.length && (
         <PrescriptionMedia plans={plans} state={state} volume={1} pictureOnly />
       )}

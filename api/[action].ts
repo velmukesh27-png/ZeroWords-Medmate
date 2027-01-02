@@ -1,3 +1,4 @@
+import { cabinet, cabinetActions, hasCabinet } from "../src/cabinet-server.js";
 import { catalogue } from "../src/india-server.js";
 import { changeTablet, signMedia } from "../src/tablet-server.js";
 import { z } from "zod";
@@ -26,6 +27,7 @@ const side = z
   .max(1900000)
   .regex(/^data:image\/(jpeg|png|webp);base64,/);
 const schemas = {
+  ...cabinetActions,
   scanNames: empty.strict(),
   tablet: key
     .extend({
@@ -170,10 +172,39 @@ app.post("/api/:action", async (req, res) => {
     if (error) throw Error("Denied");
     return data;
   }
+  if (Object.hasOwn(cabinetActions, a)) {
+    const { data: actor, error } = await cloud
+      .from("user_roles")
+      .select("role,profiles!user_roles_user_id_fkey!inner(account_status)")
+      .eq("profiles.account_status", "active")
+      .eq("user_id", u)
+      .maybeSingle();
+    if (error || !actor || (a !== "cabinetSend" && actor.role !== "patient"))
+      return res.sendStatus(403);
+    try {
+      return res.json(
+        await cabinet(
+          cloud.storage.from("medical"),
+          u,
+          actor.role,
+          a as keyof typeof cabinetActions,
+          d,
+        ),
+      );
+    } catch {
+      return res.status(400).json({
+        error:
+          a === "cabinetSend"
+            ? "Upload failed. Check the image and ask for a new invitation."
+            : "Cabinet unavailable. Check your connection, photo and storage capacity.",
+      });
+    }
+  }
   if (a === "india" || a === "scanNames") {
     const { data } = await cloud
       .from("user_roles")
-      .select("role")
+      .select("role,profiles!user_roles_user_id_fkey!inner(account_status)")
+      .eq("profiles.account_status", "active")
       .eq("user_id", u)
       .maybeSingle();
     if (!["administrator", "pharmacist"].includes(data?.role))
@@ -195,7 +226,8 @@ app.post("/api/:action", async (req, res) => {
   if (a === "verify") {
     const { data: actor } = await cloud
       .from("user_roles")
-      .select("role")
+      .select("role,profiles!user_roles_user_id_fkey!inner(account_status)")
+      .eq("profiles.account_status", "active")
       .eq("user_id", u)
       .maybeSingle();
     if (actor?.role !== "pharmacist") return res.sendStatus(403);
@@ -281,6 +313,24 @@ app.post("/api/:action", async (req, res) => {
     if ((await call("state", {})).role !== "administrator")
       return res.sendStatus(403);
     return res.json({ rows: [] });
+  }
+  if (a === "accept" || (a === "assign" && d.role !== "patient")) {
+    const actor = await call("state", {});
+    if (a === "assign" && actor.role !== "administrator")
+      return res.sendStatus(403);
+    if (
+      (a === "assign" || actor.role === "patient") &&
+      (await hasCabinet(
+        cloud.storage.from("medical"),
+        a === "accept" ? u : d.id,
+      ))
+    )
+      return res
+        .status(409)
+        .json({
+          error:
+            "This account has private cabinet photos or active links. Keep the patient role and use a separate account.",
+        });
   }
   let code;
   if (["accept", "invite", "redeem", "handoff"].includes(a)) {

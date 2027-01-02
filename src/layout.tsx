@@ -1,4 +1,6 @@
 import {
+  Archive,
+  Upload,
   House,
   CalendarDays,
   Files,
@@ -12,6 +14,8 @@ import {
 import { NavLink } from "react-router-dom";
 const links = {
   Datasets: Library,
+  Cabinet: Archive,
+  Uploader: Upload,
   Today: House,
   Calendar: CalendarDays,
   Prescriptions: Files,
@@ -24,9 +28,16 @@ const links = {
   Shared: Users,
 };
 export const portals = {
-  patient: ["Today", "Calendar", "Prescriptions", "Sharing", "Settings"],
+  patient: [
+    "Today",
+    "Cabinet",
+    "Calendar",
+    "Prescriptions",
+    "Sharing",
+    "Settings",
+  ],
   pharmacist: ["Review", "Library", "Settings"],
-  caregiver: ["Shared", "Calendar", "Settings"],
+  caregiver: ["Shared", "Uploader", "Calendar", "Settings"],
   administrator: ["Analytics", "Accounts", "Library", "Settings"],
 } as const;
 export function Nav({ role }: { role: keyof typeof portals }) {
@@ -37,7 +48,7 @@ export function Nav({ role }: { role: keyof typeof portals }) {
         return (
           <NavLink key={name} to={"/" + name}>
             <Icon size={21} />
-            {name}
+            {name === "Uploader" ? "Medicine Uploader" : name}
           </NavLink>
         );
       })}

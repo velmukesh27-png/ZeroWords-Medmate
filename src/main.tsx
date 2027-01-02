@@ -1,3 +1,4 @@
+import { Cabinet, Uploader } from "./Cabinet";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -28,6 +29,9 @@ function Preferences({ state, run, page }: Props) {
     [code, enter] = useState("");
   return page === "Sharing" ? (
     <section>
+      <a href="/Cabinet">
+        Only need help adding a photo? Invite a Medicine Uploader
+      </a>
       <h2>Invite a caregiver</h2>
       <p>
         Anyone who redeems this code can read all current plans, reminders and
@@ -69,6 +73,7 @@ function Preferences({ state, run, page }: Props) {
             className="light"
             onClick={() => {
               set("");
+              enter("");
               run("revoke", { id: state.uid });
             }}
           >
@@ -172,6 +177,13 @@ if (location.pathname === "/handoff" && /^#[a-f0-9]{64}$/.test(location.hash)) {
   sessionStorage.handoff = location.hash.slice(1);
   history.replaceState(null, "", "/login");
 }
+if (
+  location.pathname === "/Uploader" &&
+  /^#up1[.][a-f0-9]{64}[.][a-f0-9]{64}$/.test(location.hash)
+) {
+  sessionStorage.uploadInvite = location.hash.slice(1);
+  history.replaceState(null, "", "/Uploader");
+}
 function App() {
   const [notice, notify] = useState(""),
     loadId = useRef(0);
@@ -180,6 +192,7 @@ function App() {
     const timer = setTimeout(() => notify(""), 2900);
     return () => clearTimeout(timer);
   }, [notice]);
+  const lastReminder = useRef("");
   const [reading, toggle] = useState(false);
   const nav = useNavigate(),
     page = useLocation().pathname.slice(1);
@@ -207,7 +220,12 @@ function App() {
             say("Plan link expired or not available for this account.");
           }
         }
-        if (stamp === loadId.current) update(next);
+        if (stamp === loadId.current) {
+          update(next);
+          if (sessionStorage.uploadInvite && location.pathname !== "/reset") {
+            nav("/Uploader", { replace: true });
+          }
+        }
       } else update(null);
     } catch (e) {
       if (stamp === loadId.current) {
@@ -238,7 +256,13 @@ function App() {
       );
     } catch (e) {
       say(String(e));
-      if (a === "upload" || a === "add" || a === "tablet" || a === "tabletReview") throw e;
+      if (
+        a === "upload" ||
+        a === "add" ||
+        a === "tablet" ||
+        a === "tabletReview"
+      )
+        throw e;
     }
   }
   useEffect(() => {
@@ -255,17 +279,22 @@ function App() {
       )
         setTimeout(load, 1);
     });
-    window.addEventListener("online", () => location.reload());
-    window.addEventListener("offline", () => location.reload());
-    return () => listener?.data.subscription.unsubscribe();
+    const reconnect = () => location.reload();
+    window.addEventListener("online", reconnect);
+    window.addEventListener("offline", reconnect);
+    return () => {
+      window.removeEventListener("online", reconnect);
+      window.removeEventListener("offline", reconnect);
+      listener?.data.subscription.unsubscribe();
+    };
   }, []);
   useEffect(() => {
     if (!state || config.offline) return;
-    let last = "";
+
     const timer = setInterval(() => {
       const time = new Date(Date.now() + 19800000).toISOString().slice(11, 16);
       if (
-        last !== time &&
+        lastReminder.current !== state.uid + day() + time &&
         state.role === "patient" &&
         state.plans.some(
           (p: Row) =>
@@ -277,7 +306,7 @@ function App() {
             !p.reports?.[day()],
         )
       ) {
-        last = time;
+        lastReminder.current = state.uid + day() + time;
         say("Reminder · Check your current schedule.");
         const ctx = new AudioContext(),
           osc = ctx.createOscillator();
@@ -303,10 +332,20 @@ function App() {
       </div>
     );
   if (config.offline && !state && !localStorage.getItem("snapshot"))
-    return <section className="login" role="alert"><Brand/>
-    <h2>{navigator.onLine?"Connection unavailable":"You’re offline"}</h2>
-    <p>{navigator.onLine?"MedMate could not connect to the sign-in service. Please try again.":"Reconnect to open your plan. There is no saved copy on this device."}</p>
-    <button onClick={()=>location.reload()}>Try again</button></section>;
+    return (
+      <section className="login" role="alert">
+        <Brand />
+        <h2>
+          {navigator.onLine ? "Connection unavailable" : "You’re offline"}
+        </h2>
+        <p>
+          {navigator.onLine
+            ? "MedMate could not connect to the sign-in service. Please try again."
+            : "Reconnect to open your plan. There is no saved copy on this device."}
+        </p>
+        <button onClick={() => location.reload()}>Try again</button>
+      </section>
+    );
   if (config.offline && !state)
     return (
       <form
@@ -329,7 +368,7 @@ function App() {
         {error}
       </form>
     );
-  if(page==="demo")return <Navigate replace to="/" />;
+  if (page === "demo") return <Navigate replace to="/" />;
   if (!state && !page && !error) return <Landing />;
   if (!state || page === "reset")
     return (
@@ -348,7 +387,8 @@ function App() {
     );
   const role = state.role as keyof typeof portals;
   if (
-    !(portals[role] as readonly string[]).includes(page) ||
+    (!(portals[role] as readonly string[]).includes(page) &&
+      page !== "Uploader") ||
     (config.offline && page !== "Today")
   )
     return <Navigate replace to={"/" + portals[role][0]} />;
@@ -375,6 +415,7 @@ function App() {
               loadId.current++;
               notify("");
               say("");
+              sessionStorage.removeItem("uploadInvite");
               sessionStorage.removeItem("demo");
               sessionStorage.removeItem("handoff");
               localStorage.removeItem("snapshot");
@@ -432,8 +473,18 @@ function App() {
           <Guide key={page} {...props} />
         ) : (
           <>
-            <h1>{page}</h1>
-            {page === "Datasets" ? (
+            <h1>
+              {page === "Cabinet"
+                ? "My Medicine Cabinet"
+                : page === "Uploader"
+                  ? "Medicine Uploader"
+                  : page}
+            </h1>
+            {page === "Cabinet" ? (
+              <Cabinet key={state.uid} {...props} />
+            ) : page === "Uploader" ? (
+              <Uploader key={state.uid} />
+            ) : page === "Datasets" ? (
               <Datasets />
             ) : ["Review", "Library", "Prescriptions"].includes(page) ? (
               <Records key={page} {...props} />
