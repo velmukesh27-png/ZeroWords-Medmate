@@ -86,6 +86,7 @@ export function LayoutReview({
         say("Scan timed out. Try a smaller image.");
       }
     }, 120000);
+    let notice = "Choose a PNG, JPEG or WebP file under 5 MB.";
     try {
       let input: Blob | undefined = file;
       if (url) {
@@ -98,10 +99,14 @@ export function LayoutReview({
       }
       if (
         !input ||
-        !["image/jpeg", "image/png", "image/webp"].includes(input.type) ||
+        (input.type !== "" &&
+          input.type !== "application/octet-stream" &&
+          !["image/jpeg", "image/png", "image/webp"].includes(input.type)) ||
         input.size > 5 * 1024 * 1024
       )
         throw Error();
+      notice =
+        "The browser could not read the image. Save it locally and choose it again.";
       const bitmap = await createImageBitmap(input);
       const canvas = document.createElement("canvas");
       const scale = Math.min(1, 3000 / Math.max(bitmap.width, bitmap.height));
@@ -112,11 +117,15 @@ export function LayoutReview({
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       bitmap.close();
+      notice =
+        "Cannot load OCR or staff catalogue. Refresh and check your connection.";
       const [{ createWorker, OEM, PSM }, { names, makers }] = await Promise.all(
         [import("tesseract.js"), vocabulary()],
       );
       if (generation !== current.current) return;
       const base = location.origin + "/scan";
+      notice =
+        "OCR engine unavailable. Reload to re-download the language files.";
       const reader = await createWorker("eng", OEM.LSTM_ONLY, {
         workerPath: base + "/worker.min.js",
         corePath: base,
@@ -130,6 +139,7 @@ export function LayoutReview({
         return;
       }
       worker.current = reader;
+      notice = "OCR could not read this image. Try a smaller crop.";
       const rows: Region[] = [];
       for (const pass of bill
         ? [PSM.SINGLE_BLOCK]
@@ -161,6 +171,7 @@ export function LayoutReview({
                 pass,
               });
       }
+      notice = "Could not match the scanned lines. Please retry.";
       const result = bill
         ? detectBill(rows, names, [
             ...makers,
@@ -186,10 +197,7 @@ export function LayoutReview({
           "Review the full image for missed or repeated text.",
       );
     } catch {
-      if (generation === current.current)
-        say(
-          "Scan unavailable. Check the image format, connection and staff session.",
-        );
+      if (generation === current.current) say(notice);
     } finally {
       clearTimeout(timer);
       if (generation === current.current) {
