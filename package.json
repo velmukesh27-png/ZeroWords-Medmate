@@ -6,7 +6,7 @@
     "build": "tsc && vite build && node scripts/version-worker.mjs",
     "dev": "pnpm run build && pnpm start",
     "start": "node --import tsx run-local.mjs",
-    "test": "node --import tsx --test scripts/catalogue.test.mjs scripts/cabinet.test.mjs scripts/portal-flow.test.mjs scripts/adherence.test.mjs",
+    "test": "node --import tsx --test scripts/catalogue.test.mjs scripts/cabinet.test.mjs scripts/portal-flow.test.mjs scripts/adherence.test.mjs scripts/inventory.test.mjs",
     "reference:refresh": "node scripts/refresh-reference.mjs"
   },
   "dependencies": {

@@ -1,3 +1,4 @@
+import { RefillAlerts } from "./Inventory";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -124,6 +125,7 @@ export function CareDashboard({
               <Link to="/Settings">Manage access</Link>
             </p>
           </section>
+          <RefillAlerts state={state} person={person} />
           {!!state.alerts?.length && (
             <section>
               <h2>

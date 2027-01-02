@@ -1,3 +1,4 @@
+import { Inventory } from "./Inventory";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -286,6 +287,7 @@ export function Cabinet({ state, run }: Props) {
       <section className="cab-hero">
         <div className="cab-row">
           <h2>Who will take the photo?</h2>
+          <a href="#inventory">Go to medicine inventory</a>
           <CabinetVoice language={state.language} />
         </div>
         <div className="cab-row">
@@ -367,6 +369,7 @@ export function Cabinet({ state, run }: Props) {
         )}
         {message && <p role="status">{message}</p>}
       </section>
+      <Inventory state={state} run={run} />
       <section>
         <div className="cab-row">
           <h2>My photos {list && "(" + list.items.length + "/30)"}</h2>

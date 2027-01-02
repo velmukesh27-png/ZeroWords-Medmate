@@ -1,3 +1,4 @@
+import { StockBanner } from "./Inventory";
 import { Link } from "react-router-dom";
 import { Camera } from "lucide-react";
 import { CabinetVoice } from "./Cabinet";
@@ -68,6 +69,7 @@ export function Pictures({
           <CabinetVoice language={state.language} />
         </div>
       )}
+      {!config.offline && <StockBanner state={state} />}
       {!plans.length && (
         <PrescriptionMedia plans={plans} state={state} volume={1} pictureOnly />
       )}

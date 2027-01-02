@@ -81,6 +81,10 @@ function Preferences({ state, run, page }: Props) {
           </button>
         </>
       )}
+      <p>
+        Report alerts also allow refill alerts for medicines you choose to share
+        in the Cabinet.
+      </p>
       <Links state={state} run={run} />
     </section>
   ) : (
@@ -254,6 +258,7 @@ function App() {
       notify(
         (
           {
+            stock: "Inventory updated",
             approve: "Plan published",
             publish: "Plan published",
             upload: "Sent for review",
@@ -267,6 +272,7 @@ function App() {
     } catch (e) {
       say(String(e));
       if (
+        a === "stock" ||
         a === "upload" ||
         a === "add" ||
         a === "tablet" ||
@@ -531,3 +537,5 @@ import "./portal.css";
 import { AccessTools } from "./visual";
 
 import "./care.css";
+
+import "./inventory.css";

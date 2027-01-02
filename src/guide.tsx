@@ -1,3 +1,4 @@
+import { StockBanner } from "./Inventory";
 import { CareDashboard } from "./CareDashboard";
 import { doseStatus, sharedPlans } from "./adherence";
 import { stop, pause, resume, speak } from "./speech";
@@ -238,6 +239,7 @@ export function Guide({
           </span>
         </div>
       )}
+      {page === "Today" && patient && <StockBanner state={state} />}
       {page === "Today" && !plans.length && (
         <PrescriptionMedia
           state={state}

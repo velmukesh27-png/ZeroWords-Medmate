@@ -1,3 +1,8 @@
+import {
+  stockSchema,
+  saveStock,
+  attachStock,
+} from "../src/inventory-server.js";
 import { cabinet, cabinetActions, hasCabinet } from "../src/cabinet-server.js";
 import { catalogue } from "../src/india-server.js";
 import { changeTablet, signMedia } from "../src/tablet-server.js";
@@ -28,6 +33,7 @@ const side = z
   .regex(/^data:image\/(jpeg|png|webp);base64,/);
 const schemas = {
   ...cabinetActions,
+  stock: stockSchema,
   scanNames: empty.strict(),
   tablet: key
     .extend({
@@ -171,6 +177,21 @@ app.post("/api/:action", async (req, res) => {
     });
     if (error) throw Error("Denied");
     return data;
+  }
+  if (a === "stock") {
+    const actor = await call("state", {});
+    if (actor.role !== "patient") return res.sendStatus(403);
+    try {
+      await saveStock(cloud.storage.from("medical"), u, actor, d);
+      return res.json({ ok: true });
+    } catch {
+      return res
+        .status(409)
+        .json({
+          error:
+            "Stock was not confirmed. Reload and check the latest count before retrying.",
+        });
+    }
   }
   if (Object.hasOwn(cabinetActions, a)) {
     const { data: actor, error } = await cloud
@@ -391,7 +412,13 @@ app.post("/api/:action", async (req, res) => {
         if (allowed.has(ref)) alert.planId = ref;
       }
     }
-    await signMedia(cloud, result);
+    await Promise.all([
+      signMedia(cloud, result),
+      attachStock(cloud, u, result).catch(() => {
+        result.inventoryUnavailable = true;
+        delete result.refills;
+      }),
+    ]);
   }
   res.json(result);
 });
