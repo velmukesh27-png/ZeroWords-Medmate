@@ -1,3 +1,4 @@
+import { SeniorEntry } from "./Senior";
 import { StockBanner } from "./Inventory";
 import { Link } from "react-router-dom";
 import { Camera } from "lucide-react";
@@ -30,10 +31,12 @@ export function Pictures({
   state,
   run,
   read,
+  enter,
 }: {
   state: Row;
   run: Props["run"];
   read: () => void;
+  enter: () => void;
 }) {
   const plans: Row[] = state.plans
     .filter(
@@ -60,6 +63,7 @@ export function Pictures({
           <BookOpen />
         </button>
       </header>
+      {!config.offline && <SeniorEntry state={state} enter={enter} />}
       {!config.offline && (
         <div className="cab-shortcut">
           <Link to="/Cabinet">

@@ -1,3 +1,4 @@
+import { Senior, SeniorEntry, seniorPreference } from "./Senior";
 import { Cabinet, Uploader } from "./Cabinet";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, useRef } from "react";
@@ -206,6 +207,10 @@ function App() {
     return () => clearTimeout(timer);
   }, [notice]);
   const lastReminder = useRef("");
+  const [seniorOverride, override] = useState<{
+    id: string;
+    enabled: boolean;
+  }>();
   const [reading, toggle] = useState(false);
   const nav = useNavigate(),
     page = useLocation().pathname.slice(1);
@@ -273,6 +278,7 @@ function App() {
       say(String(e));
       if (
         a === "stock" ||
+        (a === "report" && page === "Today" && seniorOn) ||
         a === "upload" ||
         a === "add" ||
         a === "tablet" ||
@@ -414,8 +420,38 @@ function App() {
   )
     return <Navigate replace to={"/" + portals[role][0]} />;
   const props = { state, page, run };
+  const seniorOn =
+    role === "patient" &&
+    !config.offline &&
+    (seniorOverride?.id === state.uid
+      ? seniorOverride?.enabled
+      : seniorPreference(state.uid));
+  function switchMode(enabled: boolean) {
+    seniorPreference(state!.uid, enabled);
+    override({ id: state!.uid, enabled });
+    toggle(false);
+    say("");
+    window.scrollTo(0, 0);
+  }
+  if (page === "Today" && seniorOn)
+    return (
+      <Senior
+        key={state.uid + day()}
+        state={state}
+        run={run}
+        reminder={error.startsWith("Reminder")}
+        exit={() => switchMode(false)}
+      />
+    );
   if (page === "Today" && !reading && !error)
-    return <Pictures state={state} run={run} read={() => toggle(true)} />;
+    return (
+      <Pictures
+        enter={() => switchMode(true)}
+        state={state}
+        run={run}
+        read={() => toggle(true)}
+      />
+    );
   return (
     <div className="shell">
       {notice && (
@@ -480,6 +516,12 @@ function App() {
             </label>
           )}
         </header>
+        {role === "patient" && !config.offline && page === "Today" && (
+          <SeniorEntry state={state} enter={() => switchMode(true)} />
+        )}
+        {seniorOn && page === "Cabinet" && (
+          <SeniorEntry state={state} enter={() => nav("/Today")} />
+        )}
         {page !== "Shared" &&
           state.alerts?.map((q: Row) => (
             <section key={q.id}>
@@ -539,3 +581,5 @@ import { AccessTools } from "./visual";
 import "./care.css";
 
 import "./inventory.css";
+
+import "./senior.css";

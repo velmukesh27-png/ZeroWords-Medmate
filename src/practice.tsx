@@ -37,7 +37,13 @@ import { trainingVersion } from "./plan-language";
 import cues from "./seed-cues.json";
 import journey from "./journey-prompts.json";
 const icons = [Package, Clock3, Pill, Utensils];
-export function ClockFace({ time }: { time: string }) {
+export function ClockFace({
+  time,
+  numbered = false,
+}: {
+  time: string;
+  numbered?: boolean;
+}) {
   const [h, m] = time.split(":").map(Number);
   return (
     <svg viewBox="0 0 100 100" width="80" aria-label={time}>
@@ -49,20 +55,35 @@ export function ClockFace({ time }: { time: string }) {
         stroke="currentColor"
         strokeWidth="4"
       />
-      {Array.from({ length: 12 }, (_, j) => (
-        <circle
-          key={j}
-          cx="50"
-          cy="12"
-          r="3"
-          fill="currentColor"
-          transform={"rotate(" + 30 * j + " 50 50)"}
-        />
-      ))}
+      {Array.from({ length: 12 }, (_, j) =>
+        numbered ? (
+          <text
+            key={j}
+            x={50 + 36 * Math.sin((j * Math.PI) / 6)}
+            y={50 - 36 * Math.cos((j * Math.PI) / 6)}
+            fontSize="10"
+            fontWeight="700"
+            fill="currentColor"
+            textAnchor="middle"
+            dominantBaseline="central"
+          >
+            {j || 12}
+          </text>
+        ) : (
+          <circle
+            key={j}
+            cx="50"
+            cy="12"
+            r="3"
+            fill="currentColor"
+            transform={"rotate(" + 30 * j + " 50 50)"}
+          />
+        ),
+      )}
       {[h * 30 + m / 2, m * 6].map((angle, j) => (
         <path
           key={j}
-          d={j ? "M50 50V18" : "M50 50V29"}
+          d={j ? (numbered ? "M50 50V23" : "M50 50V18") : "M50 50V29"}
           stroke="currentColor"
           strokeWidth={j ? 4 : 7}
           strokeLinecap="round"

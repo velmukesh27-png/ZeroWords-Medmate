@@ -1,0 +1,235 @@
+.senior,
+.senior-entry {
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+.senior {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 18px 16px 60px;
+  color: #141736;
+  overflow-wrap: anywhere;
+}
+.senior :is(button, a),
+button.senior-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 18px;
+  padding: 14px;
+  min-height: 72px;
+  width: 100%;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  font-weight: 750;
+  white-space: normal;
+  text-align: center;
+  text-decoration: none;
+  background: #4930ba;
+  color: #fff;
+  border: 2px solid transparent;
+  box-shadow: none;
+}
+button.senior-entry {
+  max-width: 600px;
+  margin: 14px auto;
+  background: #174c61;
+}
+.senior :is(button, a, select):focus-visible,
+button.senior-entry:focus-visible {
+  outline: 4px solid #b55300;
+  outline-offset: 3px;
+}
+.senior :is(button, a) svg,
+button.senior-entry svg {
+  height: 34px;
+  width: 34px;
+  flex-shrink: 0;
+}
+.senior :is(h1, h2) {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  margin: 8px 0;
+  line-height: 1.4;
+}
+.senior p {
+  font-size: 1.2rem;
+  margin: 10px 0;
+  color: #222344;
+}
+.senior p svg,
+.senior strong svg,
+.senior b svg {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.sr-top,
+.sr-top > div,
+.sr-top label,
+.sr-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sr-top,
+.sr-title {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.sr-top select {
+  width: auto;
+  max-width: 100%;
+  min-height: 56px;
+  font-size: 1.2rem;
+  background: white;
+  color: #242344;
+}
+.senior .sr-help {
+  background: #174c61;
+}
+.senior .sr-low {
+  background: #fff1d1;
+  border-color: #9e5900;
+  color: #703700;
+  margin-top: 12px;
+}
+.senior section {
+  margin: 16px 0;
+  background: white;
+  border: 1px solid #d7d9e8;
+  padding: clamp(14px, 3vw, 28px);
+  border-radius: 26px;
+}
+.sr-pair,
+.sr-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.senior .sr-alt {
+  color: #34257f;
+  background: #f2efff;
+  border-color: #8677c4;
+}
+.sr-info {
+  margin: 16px 0;
+  align-items: stretch;
+}
+.sr-info > div {
+  background: #f3f5fc;
+  border-radius: 18px;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 10px;
+}
+.sr-info .sr-photo {
+  background: white;
+  border: 2px solid #e0e3f0;
+}
+.sr-photo img {
+  height: 146px;
+  width: 100%;
+  object-fit: contain;
+}
+.sr-photo svg {
+  height: 48px;
+  width: 48px;
+}
+.sr-info b {
+  font-size: 1.3rem;
+}
+.sr-info div > svg[viewBox="0 0 100 100"] {
+  width: 100px;
+  color: #413795;
+}
+.senior .sr-taken {
+  background: #00664c;
+}
+.senior .sr-missed {
+  background: #922e46;
+}
+.senior button:disabled {
+  opacity: 0.62;
+}
+.senior button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 4px white;
+  opacity: 1;
+  outline: 3px solid #222541;
+}
+.senior .sr-report {
+  text-align: center;
+  font-weight: bold;
+  margin: 18px 0;
+}
+.senior .sr-script {
+  padding: 12px;
+  background: #f6f6ff;
+  border-radius: 12px;
+}
+.senior dialog {
+  margin: auto;
+  max-width: min(440px, 93vw);
+  background: white;
+  padding: 22px;
+  border-radius: 22px;
+  color: #171734;
+  border: 0;
+}
+.senior dialog::backdrop {
+  background: #100a30ad;
+}
+.senior dialog button {
+  margin-top: 16px;
+}
+.large .senior :is(button, a, p, select) {
+  font-size: 1.5rem;
+}
+.contrast .senior :is(button, a) {
+  background: #101035;
+  color: #fff;
+}
+@media (max-width: 540px) {
+  .senior .sr-pair :is(button, a) {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 6px;
+    font-size: 1.13rem;
+  }
+  .sr-info b {
+    font-size: 1rem;
+  }
+  .sr-info > div {
+    padding: 6px;
+  }
+  .sr-top label,
+  .sr-top select {
+    flex: 1;
+  }
+  .sr-top {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .sr-pair,
+  .sr-info {
+    gap: 9px;
+  }
+}
+@media (max-width: 350px) {
+  .senior .sr-pair {
+    grid-template-columns: 1fr;
+  }
+}
+.senior p svg,
+.senior b svg,
+.senior strong svg {
+  display: inline-block;
+}
+.sr-info div > svg[viewBox="0 0 100 100"] {
+  width: min(120px, 100%);
+}
