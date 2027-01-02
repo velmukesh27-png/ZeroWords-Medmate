@@ -48,7 +48,11 @@ export function Nav({ role }: { role: keyof typeof portals }) {
         return (
           <NavLink key={name} to={"/" + name}>
             <Icon size={21} />
-            {name === "Uploader" ? "Medicine Uploader" : name}
+            {name === "Shared"
+              ? "Dashboard"
+              : name === "Uploader"
+                ? "Medicine Uploader"
+                : name}
           </NavLink>
         );
       })}

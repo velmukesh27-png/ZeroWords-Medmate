@@ -325,12 +325,10 @@ app.post("/api/:action", async (req, res) => {
         a === "accept" ? u : d.id,
       ))
     )
-      return res
-        .status(409)
-        .json({
-          error:
-            "This account has private cabinet photos or active links. Keep the patient role and use a separate account.",
-        });
+      return res.status(409).json({
+        error:
+          "This account has private cabinet photos or active links. Keep the patient role and use a separate account.",
+      });
   }
   let code;
   if (["accept", "invite", "redeem", "handoff"].includes(a)) {
@@ -378,6 +376,21 @@ app.post("/api/:action", async (req, res) => {
       result.library = result.library.filter(
         (row: any) => row.manufacturer !== "MedMate QA",
       );
+    if (result.role === "caregiver" && result.alerts?.length) {
+      const { data: updates } = await cloud
+        .from("notifications")
+        .select("id,message_reference")
+        .eq("user_id", u)
+        .in(
+          "id",
+          result.alerts.map((n: any) => n.id),
+        );
+      const allowed = new Set(result.plans.map((p: any) => p.id));
+      for (const alert of result.alerts) {
+        const ref = updates?.find((n) => n.id === alert.id)?.message_reference;
+        if (allowed.has(ref)) alert.planId = ref;
+      }
+    }
     await signMedia(cloud, result);
   }
   res.json(result);

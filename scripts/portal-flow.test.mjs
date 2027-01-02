@@ -94,6 +94,21 @@ test("Migrations and four roles: multi-medicine review, caregiver consent, alert
     await call(patient, "alerts", { id: link, enabled: true });
     await call(patient, "report", { id: plan, result: "taken" });
     assert.equal((await call(helper)).alerts.length, 1);
+    const alert = (await call(helper)).alerts[0];
+    await call(helper, "dismiss", { id: alert.id });
+    assert.equal((await call(helper)).alerts.length, 0);
+    await call(patient, "report", { id: plan, result: "missed" });
+    assert.equal(
+      (await call(helper)).plans.find((p) => p.id === plan).reports[start],
+      "missed",
+    );
+    await call(patient, "alerts", { id: link, enabled: false });
+    assert.equal((await call(helper)).alerts.length, 0);
+    await call(patient, "report", { id: plan, result: "taken" });
+    assert.equal((await call(helper)).alerts.length, 0);
+    await call(patient, "alerts", { id: link, enabled: true });
+    await call(patient, "report", { id: plan, result: "missed" });
+    assert.equal((await call(helper)).alerts.length, 1);
     await call(patient, "revoke", { id: link });
     const revoked = await call(helper);
     assert.equal(revoked.plans.length, 0);

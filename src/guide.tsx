@@ -1,3 +1,5 @@
+import { CareDashboard } from "./CareDashboard";
+import { doseStatus, sharedPlans } from "./adherence";
 import { stop, pause, resume, speak } from "./speech";
 import { Practice } from "./practice";
 import { useState, useEffect } from "react";
@@ -113,7 +115,12 @@ const words: Record<string, string[]> = {
 };
 import { Bottle } from "./visual";
 import { PrescriptionMedia } from "./prescription-media";
-export function Guide({ state, page, run }: Props) {
+export function Guide({
+  state,
+  page,
+  run,
+  refresh,
+}: Props & { refresh: () => Promise<void> }) {
   const [selected, choose] = useState("");
   const people = Object.keys(state.patients || {}),
     person = people.includes(selected) ? selected : people[0];
@@ -127,7 +134,9 @@ export function Guide({ state, page, run }: Props) {
     [error, say] = useState("");
   const w = words[state.language] || words.en;
   const patient = state.role === "patient" && !config.offline;
-  const plans: Row[] = state.plans
+  const plans: Row[] = (
+    state.role === "caregiver" ? sharedPlans(state.plans, person) : state.plans
+  )
     .filter(
       (p: Row) =>
         (state.role !== "caregiver" || p.patient_id === person) &&
@@ -147,9 +156,40 @@ export function Guide({ state, page, run }: Props) {
     if (!config.offline) void api("event", { metric: "view" }).catch(() => {});
     return stop;
   }, []);
+  useEffect(() => () => stop(), [person, date]);
+  if (state.role === "caregiver" && !person && page === "Shared")
+    return (
+      <CareDashboard
+        state={state}
+        run={run}
+        person={person}
+        choose={choose}
+        date={date}
+        setDate={set}
+        refresh={refresh}
+      />
+    );
   return (
     <>
-      {state.role === "caregiver" && (
+      {page === "Shared" && (
+        <CareDashboard
+          state={state}
+          run={run}
+          person={person}
+          choose={(id) => {
+            choose(id);
+            set(day());
+            filter(-1);
+          }}
+          date={date}
+          setDate={(d) => {
+            set(d);
+            filter(-1);
+          }}
+          refresh={refresh}
+        />
+      )}
+      {state.role === "caregiver" && page !== "Shared" && (
         <section>
           <h2>People you support</h2>
           {person ? (
@@ -182,20 +222,22 @@ export function Guide({ state, page, run }: Props) {
           )}
         </section>
       )}
-      <div className="hero">
-        <small>
-          {patient &&
-            "Hello, " +
-              (state.name || (config.demo ? "Anita" : "there")) +
-              " · "}
-          {date} · IST
-        </small>
-        <h1>{page === "Today" ? w[0] : page}</h1>
-        <span>
-          {plans.filter((p) => p.reports?.[date] === "taken").length} of{" "}
-          {plans.length} reported taken
-        </span>
-      </div>
+      {page !== "Shared" && (
+        <div className="hero">
+          <small>
+            {patient &&
+              "Hello, " +
+                (state.name || (config.demo ? "Anita" : "there")) +
+                " · "}
+            {date} · IST
+          </small>
+          <h1>{page === "Today" ? w[0] : page}</h1>
+          <span>
+            {plans.filter((p) => p.reports?.[date] === "taken").length} of{" "}
+            {plans.length} reported taken
+          </span>
+        </div>
+      )}
       {page === "Today" && !plans.length && (
         <PrescriptionMedia
           state={state}
@@ -250,7 +292,7 @@ export function Guide({ state, page, run }: Props) {
             </section>
           )}
           <div className="row tools">
-            <h2>Schedule</h2>
+            <h2>Schedule {page === "Shared" && "· " + date + " · IST"}</h2>
             <>
               <input
                 aria-label="Volume"
@@ -290,7 +332,7 @@ export function Guide({ state, page, run }: Props) {
       {!plans.length && page !== "Today" && (
         <section>
           {state.role === "caregiver"
-            ? "No plans shared for this date. Accept an invitation in Settings."
+            ? "No approved medicines shared for this date."
             : "No approved medicines for this date."}
         </section>
       )}
@@ -426,8 +468,14 @@ export function Guide({ state, page, run }: Props) {
                   </div>
                 ) : (
                   <p>
-                    {status || "Unreported"} · Reminder{" "}
-                    {p.reminder_enabled ? "on" : "off"}
+                    {status === "taken"
+                      ? "Reported taken"
+                      : status === "missed"
+                        ? "Reported missed"
+                        : doseStatus(p, date) === "upcoming"
+                          ? "Upcoming"
+                          : "No report"}{" "}
+                    · Reminder {p.reminder_enabled ? "on" : "off"}
                   </p>
                 )}
               </div>

@@ -105,11 +105,20 @@ function Preferences({ state, run, page }: Props) {
             invitation switches this account to caregiver.
           </p>
           <input
+            type="password"
+            autoComplete="off"
+            aria-label="Caregiver invitation code"
             placeholder="Paste scanned code"
             value={code}
             onChange={(e) => enter(e.target.value)}
           />
-          <button onClick={() => run("accept", { token: code })}>
+          <button
+            disabled={!/^[a-f0-9]{64}$/.test(code.trim())}
+            onClick={() => {
+              void run("accept", { token: code.trim() });
+              enter("");
+            }}
+          >
             Accept invitation
           </button>
           <Links state={state} run={run} />
@@ -221,7 +230,7 @@ function App() {
           }
         }
         if (stamp === loadId.current) {
-          update(next);
+          update({ ...next, checkedAt: Date.now() });
           if (sessionStorage.uploadInvite && location.pathname !== "/reset") {
             nav("/Uploader", { replace: true });
           }
@@ -241,6 +250,7 @@ function App() {
     try {
       await api(a, d);
       await load();
+      if (a === "accept") nav("/Shared", { replace: true });
       notify(
         (
           {
@@ -317,9 +327,14 @@ function App() {
       }
     }, 10000);
     const sync = setInterval(load, 60000);
+    const check = () => {
+      if (!document.hidden && state.role === "caregiver") void load();
+    };
+    document.addEventListener("visibilitychange", check);
     return () => {
       clearInterval(timer);
       clearInterval(sync);
+      document.removeEventListener("visibilitychange", check);
     };
   }, [state]);
   if (loading)
@@ -459,18 +474,23 @@ function App() {
             </label>
           )}
         </header>
-        {state.alerts?.map((q: Row) => (
-          <section key={q.id}>
-            Shared dose report updated ·{" "}
-            {new Date(q.created_at).toLocaleString()}
-            <button onClick={() => run("dismiss", { id: q.id })}>
-              Dismiss
-            </button>
-          </section>
-        ))}
+        {page !== "Shared" &&
+          state.alerts?.map((q: Row) => (
+            <section key={q.id}>
+              Shared dose report updated ·{" "}
+              {new Date(q.created_at).toLocaleString()}
+              <button onClick={() => run("dismiss", { id: q.id })}>
+                Dismiss
+              </button>
+            </section>
+          ))}
         {error && <p role="alert">{error}</p>}
         {["Today", "Shared", "Calendar"].includes(page) ? (
-          <Guide key={page} {...props} />
+          <Guide
+            refresh={load}
+            key={state.uid + page + (page === "Shared" ? day() : "")}
+            {...props}
+          />
         ) : (
           <>
             <h1>
@@ -509,3 +529,5 @@ if (import.meta.env.PROD && "serviceWorker" in navigator)
 import "./system.css";
 import "./portal.css";
 import { AccessTools } from "./visual";
+
+import "./care.css";
