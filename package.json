@@ -6,7 +6,8 @@
     "build": "tsc && vite build && node scripts/version-worker.mjs",
     "dev": "pnpm run build && pnpm start",
     "start": "node --import tsx run-local.mjs",
-    "test": "node --import tsx --test scripts/catalogue.test.mjs scripts/cabinet.test.mjs scripts/portal-flow.test.mjs scripts/adherence.test.mjs scripts/inventory.test.mjs",
+    "test": "node --import tsx --test scripts/catalogue.test.mjs scripts/cabinet.test.mjs scripts/portal-flow.test.mjs scripts/adherence.test.mjs scripts/inventory.test.mjs scripts/reminders.test.mjs",
+    "test:mobile": "pnpm build && node scripts/mobile-check.mjs && node scripts/pwa-check.mjs",
     "test:senior": "pnpm build && node scripts/senior-browser.mjs",
     "reference:refresh": "node scripts/refresh-reference.mjs"
   },

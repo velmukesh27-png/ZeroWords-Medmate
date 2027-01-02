@@ -448,6 +448,7 @@ export function Guide({
                       }
                     >
                       <Bell />
+                      {p.reminder_enabled ? "Reminder on" : "Reminder off"}
                     </button>
                   )}
                 </div>

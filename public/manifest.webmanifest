@@ -1,1 +1,33 @@
-{"name":"Zero Words MedMate 4.0","short_name":"MedMate","display":"standalone","start_url":"/","background_color":"#f7f7fc","theme_color":"#5936cf","icons":[{"src":"/192.png","sizes":"192x192","type":"image/png"},{"src":"/512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Zero Words MedMate 4.0",
+  "short_name": "MedMate",
+  "display": "standalone",
+  "start_url": "/Today",
+  "background_color": "#f7f7fc",
+  "theme_color": "#5936cf",
+  "icons": [
+    {
+      "src": "/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "scope": "/",
+  "description": "View your reviewed medicine schedule with pictures and spoken guidance.",
+  "shortcuts": [
+    {
+      "name": "Medicine cabinet",
+      "url": "/Cabinet"
+    },
+    {
+      "name": "Settings",
+      "url": "/Settings"
+    }
+  ]
+}

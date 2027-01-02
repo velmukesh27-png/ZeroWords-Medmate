@@ -1,3 +1,4 @@
+import { MobileSettings, monitor } from "./Mobile";
 import { Senior, SeniorEntry, seniorPreference } from "./Senior";
 import { Cabinet, Uploader } from "./Cabinet";
 import { createRoot } from "react-dom/client";
@@ -90,6 +91,7 @@ function Preferences({ state, run, page }: Props) {
     </section>
   ) : (
     <>
+      <MobileSettings state={state} />
       <AccessTools />
       <section>
         <h2>Optional analytics</h2>
@@ -206,7 +208,12 @@ function App() {
     const timer = setTimeout(() => notify(""), 2900);
     return () => clearTimeout(timer);
   }, [notice]);
-  const lastReminder = useRef("");
+  const [reminding, remind] = useState(false);
+  useEffect(() => {
+    if (!reminding) return;
+    const id = setTimeout(() => remind(false), 60000);
+    return () => clearTimeout(id);
+  }, [reminding]);
   const [seniorOverride, override] = useState<{
     id: string;
     enabled: boolean;
@@ -258,6 +265,7 @@ function App() {
     say("");
     try {
       await api(a, d);
+      if (a === "report") remind(false);
       await load();
       if (a === "accept") nav("/Shared", { replace: true });
       notify(
@@ -291,6 +299,7 @@ function App() {
     void load();
     const listener = auth?.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
+        remind(false);
         loadId.current++;
         update(null);
       }
@@ -313,38 +322,21 @@ function App() {
   useEffect(() => {
     if (!state || config.offline) return;
 
-    const timer = setInterval(() => {
-      const time = new Date(Date.now() + 19800000).toISOString().slice(11, 16);
-      if (
-        lastReminder.current !== state.uid + day() + time &&
-        state.role === "patient" &&
-        state.plans.some(
-          (p: Row) =>
-            p.approval_status === "approved" &&
-            p.reminder_enabled &&
-            p.start_date <= day() &&
-            day() <= p.end_date &&
-            p.scheduled_time.startsWith(time) &&
-            !p.reports?.[day()],
-        )
-      ) {
-        lastReminder.current = state.uid + day() + time;
-        say("Reminder · Check your current schedule.");
-        const ctx = new AudioContext(),
-          osc = ctx.createOscillator();
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-        osc.onended = () => ctx.close();
-      }
-    }, 10000);
-    const sync = setInterval(load, 60000);
+    const cancel = monitor(state, () => remind(true));
+    const sync = setInterval(() => {
+      if (navigator.onLine) void load();
+    }, 60000);
     const check = () => {
-      if (!document.hidden && state.role === "caregiver") void load();
+      if (
+        !document.hidden &&
+        navigator.onLine &&
+        ["patient", "caregiver"].includes(state.role)
+      )
+        void load();
     };
     document.addEventListener("visibilitychange", check);
     return () => {
-      clearInterval(timer);
+      cancel?.();
       clearInterval(sync);
       document.removeEventListener("visibilitychange", check);
     };
@@ -439,21 +431,32 @@ function App() {
         key={state.uid + day()}
         state={state}
         run={run}
-        reminder={error.startsWith("Reminder")}
+        reminder={reminding}
         exit={() => switchMode(false)}
       />
     );
+  const banner =
+    reminding && role === "patient" ? (
+      <div role="alert" className="reminder-banner">
+        Reminder · Check your schedule.
+        <button onClick={() => remind(false)}>Dismiss</button>
+      </div>
+    ) : null;
   if (page === "Today" && !reading && !error)
     return (
-      <Pictures
-        enter={() => switchMode(true)}
-        state={state}
-        run={run}
-        read={() => toggle(true)}
-      />
+      <>
+        {banner}
+        <Pictures
+          enter={() => switchMode(true)}
+          state={state}
+          run={run}
+          read={() => toggle(true)}
+        />
+      </>
     );
   return (
     <div className="shell">
+      {banner}
       {notice && (
         <div className="snack" role="status">
           {notice}
@@ -573,7 +576,9 @@ createRoot(document.getElementById("root")!).render(
   </BrowserRouter>,
 );
 if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker.register("/sw.js");
+  void navigator.serviceWorker
+    .register("/sw.js", { updateViaCache: "none" })
+    .catch(() => {});
 import "./system.css";
 import "./portal.css";
 import { AccessTools } from "./visual";
@@ -583,3 +588,5 @@ import "./care.css";
 import "./inventory.css";
 
 import "./senior.css";
+
+import "./mobile.css";

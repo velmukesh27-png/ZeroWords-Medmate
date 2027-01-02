@@ -1,3 +1,4 @@
+import { Install } from "./Mobile";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -121,6 +122,7 @@ export function Landing() {
                   See how it works
                 </a>
               </div>
+              <Install />
               <div className="trust">
                 <span>
                   <ShieldCheck />
@@ -137,7 +139,6 @@ export function Landing() {
                 fetchPriority="high"
                 alt="A woman using her phone to follow a visual medicine plan"
               />
-              
             </div>
           </div>
         </div>
@@ -221,7 +222,9 @@ export function Landing() {
               <ScanLine />
               <h3>Technology with human review</h3>
               <p>
-                A pharmacist enters the details from your image and verifies every medicine before publication.</p>
+                A pharmacist enters the details from your image and verifies
+                every medicine before publication.
+              </p>
             </article>
             <article>
               <LockKeyhole />
